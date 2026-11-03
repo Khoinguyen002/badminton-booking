@@ -1,3 +1,4 @@
+import { assertSafeString } from '../../utils/validation.js';
 import { ValidationError } from '../errors/DomainError.js';
 
 export type CourtStatus = 'ACTIVE' | 'MAINTENANCE';
@@ -10,15 +11,29 @@ export interface CourtProps {
 }
 
 export class Court {
+  public static readonly MAX_PRICE_PER_HOUR = 100_000_000;
+
   private readonly props: CourtProps;
 
   public constructor(props: CourtProps) {
-    const trimmedName = props.name.trim();
-    if (!trimmedName) {
-      throw new ValidationError('Tên sân không được để trống.');
+    const trimmedName = assertSafeString(props.name, 'Tên sân').trim();
+    if (!trimmedName || trimmedName.length > 100) {
+      throw new ValidationError('Tên sân phải từ 1 đến 100 ký tự.');
     }
-    if (!Number.isInteger(props.pricePerHour) || props.pricePerHour <= 0) {
-      throw new ValidationError('Đơn giá thuê theo giờ phải là số nguyên dương.');
+    if (
+      typeof props.pricePerHour !== 'number' ||
+      !Number.isInteger(props.pricePerHour) ||
+      props.pricePerHour <= 0 ||
+      props.pricePerHour > Court.MAX_PRICE_PER_HOUR
+    ) {
+      throw new ValidationError(
+        'Đơn giá thuê theo giờ phải là số nguyên dương (tối đa 100.000.000đ).',
+      );
+    }
+    if (props.status !== 'ACTIVE' && props.status !== 'MAINTENANCE') {
+      throw new ValidationError(
+        'Trạng thái sân chỉ nhận ACTIVE hoặc MAINTENANCE.',
+      );
     }
 
     this.props = {

@@ -1,11 +1,11 @@
 import pg from 'pg';
+import { env } from '../config/env.js';
 
 const { Pool } = pg;
 
-export function createDbPool(): pg.Pool {
-  const connectionString =
-    process.env.DATABASE_URL ??
-    'postgresql://postgres:postgres@localhost:5432/badminton_booking';
+// Giữ cột DATE (OID 1082) ở nguyên chuỗi 'YYYY-MM-DD', tránh lệch 1 ngày khi ép sang Date UTC
+pg.types.setTypeParser(1082, (val: string) => val);
 
+export function createDbPool(connectionString = env.databaseUrl): pg.Pool {
   return new Pool({ connectionString });
 }

@@ -74,6 +74,8 @@ export class BookingStateFactory {
         return new CompletedState();
       case 'CANCELLED':
         return new CancelledState();
+      default:
+        throw new ValidationError('Trạng thái đơn đặt sân không hợp lệ.');
     }
   }
 }

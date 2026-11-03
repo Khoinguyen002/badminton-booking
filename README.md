@@ -48,12 +48,14 @@ badminton-booking/
 # 1. Cài đặt dependencies
 pnpm install
 
-# 2. Khởi chạy PostgreSQL (tự nạp schema.sql ở lần tạo volume đầu tiên)
+# 2. Khởi chạy PostgreSQL trên cổng 5434 (tự nạp schema.sql)
 pnpm db:up
 
-# 3. Chạy Backend (http://localhost:3000)
+# 3. Chạy Backend (http://localhost:3000 — tự seed tài khoản Admin mẫu)
 pnpm dev:backend
 
 # 4. Mở terminal khác chạy Frontend (http://localhost:5173)
 pnpm dev:frontend
 ```
+
+> **Tài khoản Quản lý sân mặc định:** `admin@badminton.local` / `admin123`
