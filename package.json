@@ -1,0 +1,14 @@
+{
+  "name": "badminton-booking",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Hệ thống đặt lịch sân cầu lông theo khung giờ (React + Hono OOP + PostgreSQL)",
+  "scripts": {
+    "dev:backend": "pnpm --filter backend dev",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  }
+}
