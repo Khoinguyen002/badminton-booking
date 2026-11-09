@@ -8,6 +8,15 @@ import {
 } from './api/client';
 import { AdminSection } from './components/AdminSection';
 import { AuthSection } from './components/AuthSection';
+import {
+  BrandShuttlecockIcon,
+  CalendarIcon,
+  KeyIcon,
+  LogoutIcon,
+  SlidersIcon,
+  TicketIcon,
+  UserIcon,
+} from './components/icons';
 import { MyBookingsSection } from './components/MyBookingsSection';
 import { ScheduleSection } from './components/ScheduleSection';
 import './App.css';
@@ -52,47 +61,64 @@ export function App() {
     <div className="layout">
       <header className="header">
         <div className="brand-group">
-          <span className="brand-subtitle">Badminton Court Club</span>
-          <h1 className="app-title">Hệ thống Đặt lịch Sân cầu lông</h1>
+          <div className="brand-logo-badge" aria-hidden="true">
+            <BrandShuttlecockIcon size={26} />
+          </div>
+          <div>
+            <span className="brand-subtitle">Badminton Court Club</span>
+            <h1 className="app-title">Hệ thống Đặt lịch Sân cầu lông</h1>
+          </div>
         </div>
 
         <div className="header-right">
-          <nav className="nav">
+          <nav className="nav" role="tablist">
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'schedule'}
               className={activeTab === 'schedule' ? 'active' : ''}
               onClick={() => setActiveTab('schedule')}
             >
-              Lịch sân theo giờ
+              <CalendarIcon size={16} />
+              <span>Lịch sân theo giờ</span>
             </button>
 
             {user?.role === 'CUSTOMER' && (
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'my-bookings'}
                 className={activeTab === 'my-bookings' ? 'active' : ''}
                 onClick={() => setActiveTab('my-bookings')}
               >
-                Đơn đặt sân của tôi
+                <TicketIcon size={16} />
+                <span>Đơn đặt sân của tôi</span>
               </button>
             )}
 
             {user?.role === 'ADMIN' && (
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'admin'}
                 className={activeTab === 'admin' ? 'active' : ''}
                 onClick={() => setActiveTab('admin')}
               >
-                Quản lý sân & Đơn đặt
+                <SlidersIcon size={16} />
+                <span>Quản lý sân &amp; Đơn đặt</span>
               </button>
             )}
 
             {!user && (
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === 'auth'}
                 className={activeTab === 'auth' ? 'active' : ''}
                 onClick={() => setActiveTab('auth')}
               >
-                Đăng nhập / Đăng ký
+                <KeyIcon size={16} />
+                <span>Đăng nhập / Đăng ký</span>
               </button>
             )}
           </nav>
@@ -100,11 +126,13 @@ export function App() {
           {user && (
             <div className="user-bar">
               <span className="user-chip">
-                {user.fullName}{' '}
+                <UserIcon size={14} />
+                <span>{user.fullName}</span>
                 <small>{user.role === 'ADMIN' ? 'Quản lý sân' : 'Khách hàng'}</small>
               </span>
-              <button type="button" className="btn-secondary" onClick={handleLogout}>
-                Đăng xuất
+              <button type="button" className="btn-secondary btn-logout" onClick={handleLogout}>
+                <LogoutIcon size={14} />
+                <span>Đăng xuất</span>
               </button>
             </div>
           )}

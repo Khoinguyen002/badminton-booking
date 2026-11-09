@@ -6,6 +6,7 @@ import {
   formatSlotHours,
   updateBookingStatus,
 } from '../api/client';
+import { MapPinIcon } from './icons';
 
 const STATUS_LABELS: Record<BookingStatus, string> = {
   PENDING: 'Chờ xác nhận',
@@ -138,8 +139,11 @@ export function MyBookingsSection() {
                     </div>
                     {(b.locationDetail || b.clusterAddress) && (
                       <div className="court-meta">
-                        {b.locationDetail ? `${b.locationDetail} • ` : ''}
-                        {b.clusterAddress}
+                        <MapPinIcon size={13} className="meta-pin-icon" />
+                        <span>
+                          {b.locationDetail ? `${b.locationDetail} • ` : ''}
+                          {b.clusterAddress}
+                        </span>
                       </div>
                     )}
                   </td>

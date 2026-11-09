@@ -107,38 +107,83 @@ body {
   gap: 14px;
 }
 
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-logo-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(212, 180, 106, 0.25) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border: 1px solid rgba(212, 180, 106, 0.45);
+  color: var(--gold-accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+/* Luxury Glassmorphic Navigation Bar */
 .nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  background: rgba(4, 34, 23, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 10px;
+  gap: 6px;
+  padding: 5px;
+  background: rgba(3, 26, 18, 0.68);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(212, 180, 106, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 16px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 10px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.78);
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  letter-spacing: -0.01em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav button svg {
+  color: rgba(255, 255, 255, 0.65);
+  transition: color 0.15s ease, transform 0.15s ease;
 }
 
 .nav button:hover:not(.active) {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.nav button:hover:not(.active) svg {
+  color: var(--gold-accent);
+  transform: translateY(-0.5px);
 }
 
 .nav button.active {
-  background: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f7f5 100%);
   color: var(--court-900);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(212, 180, 106, 0.6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 #ffffff;
+  font-weight: 700;
+}
+
+.nav button.active svg {
+  color: var(--court-700);
 }
 
 .user-bar {
@@ -153,11 +198,22 @@ body {
   gap: 8px;
   font-size: 13px;
   font-weight: 500;
-  padding: 7px 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.1);
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.user-chip svg {
+  color: var(--gold-accent);
+}
+
+.btn-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .user-chip small {
@@ -514,36 +570,44 @@ button:disabled {
   color: var(--text-muted);
 }
 
-/* Cluster Filter Tabs & Cluster Group Row */
+/* Luxury Filter Tabs (Modern Capsule Bar) */
 .cluster-tabs {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 6px;
+  padding: 5px;
+  background: #f0f4f2;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 1px 2px rgba(6, 53, 36, 0.04);
 }
 
 .cluster-tabs button {
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: #ffffff;
-  color: var(--text-body);
+  padding: 7px 15px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  letter-spacing: -0.01em;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .cluster-tabs button:hover:not(.active) {
-  background: var(--court-50);
-  border-color: var(--court-700);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--court-900);
 }
 
 .cluster-tabs button.active {
-  background: var(--court-800);
-  border-color: var(--court-900);
-  color: #ffffff;
+  background: #ffffff;
+  color: var(--court-900);
+  border-color: rgba(14, 90, 63, 0.2);
+  box-shadow: 0 2px 8px rgba(6, 53, 36, 0.12), 0 1px 2px rgba(6, 53, 36, 0.06);
+  font-weight: 700;
 }
 
 .cluster-group-row td {
@@ -935,47 +999,67 @@ button:disabled {
   gap: 16px;
 }
 
+/* Luxury Admin Main Tabs (Executive Segmented Bar) */
 .admin-main-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   padding: 6px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(6, 53, 36, 0.05);
-  margin-bottom: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8faf9 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 4px 18px -4px rgba(6, 53, 36, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  margin-bottom: 14px;
 }
 
 .admin-main-tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 9px;
+  gap: 10px;
+  padding: 11px 20px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  letter-spacing: -0.01em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.admin-main-tab-btn .tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: color 0.15s ease, transform 0.15s ease;
 }
 
 .admin-main-tab-btn:hover:not(.active) {
   color: var(--court-900);
   background: var(--court-50);
+  border-color: rgba(14, 90, 63, 0.15);
+}
+
+.admin-main-tab-btn:hover:not(.active) .tab-icon {
+  color: var(--court-700);
+  transform: translateY(-1px);
 }
 
 .admin-main-tab-btn.active {
-  background: var(--court-800);
+  background: linear-gradient(135deg, #0e5a3f 0%, #063524 100%);
   color: #ffffff;
-  border-color: var(--court-900);
-  box-shadow: 0 3px 8px rgba(6, 53, 36, 0.2);
+  border: 1px solid rgba(212, 180, 106, 0.45);
+  box-shadow: 0 6px 16px -2px rgba(6, 53, 36, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-weight: 700;
 }
 
-.admin-main-tab-btn .tab-icon {
-  font-size: 15px;
+.admin-main-tab-btn.active .tab-icon {
+  color: var(--gold-accent);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
 }
 
 .admin-main-tab-btn .tab-count-badge {
@@ -984,17 +1068,20 @@ button:disabled {
   justify-content: center;
   min-width: 22px;
   height: 20px;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 700;
-  background: rgba(0, 0, 0, 0.08);
-  color: inherit;
+  background: rgba(15, 31, 24, 0.08);
+  color: var(--text-body);
+  transition: all 0.15s ease;
 }
 
 .admin-main-tab-btn.active .tab-count-badge {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(212, 180, 106, 0.22);
   color: #ffffff;
+  border: 1px solid rgba(212, 180, 106, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .admin-tab-pane {
@@ -1020,14 +1107,17 @@ button:disabled {
 }
 
 .btn-quick-fill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
-  padding: 7px 12px;
+  padding: 7px 14px;
   font-size: 12px;
   font-weight: 600;
   color: var(--court-800);
   background: var(--court-50);
-  border: 1px solid var(--court-700);
-  border-radius: 7px;
+  border: 1px solid rgba(14, 90, 63, 0.3);
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -1035,7 +1125,31 @@ button:disabled {
 .btn-quick-fill:hover {
   background: var(--court-100);
   color: var(--court-900);
-  border-color: var(--court-800);
+  border-color: var(--court-700);
+  box-shadow: 0 2px 6px rgba(6, 53, 36, 0.08);
+}
+
+.btn-quick-fill svg {
+  color: var(--gold-accent);
+}
+
+.meta-pin-icon {
+  color: var(--court-600);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.slot-check-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.btn-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .hourly-editor-section {
@@ -1155,28 +1269,46 @@ button:disabled {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding: 5px;
-  background: var(--bg-subtle);
+  background: #f0f4f2;
   border: 1px solid var(--border-soft);
-  border-radius: 10px;
-  margin-bottom: 18px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: inset 0 1px 2px rgba(6, 53, 36, 0.04);
 }
 
 .mode-tabs button {
-  padding: 9px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 9px;
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  letter-spacing: -0.01em;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mode-tabs button:hover:not(.active) {
+  color: var(--court-900);
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .mode-tabs button.active {
-  background: var(--court-800);
+  background: linear-gradient(135deg, #0e5a3f 0%, #063524 100%);
   color: #ffffff;
+  border: 1px solid rgba(212, 180, 106, 0.45);
+  box-shadow: 0 4px 12px rgba(6, 53, 36, 0.25);
+  font-weight: 700;
+}
+
+.mode-tabs button.active svg {
+  color: var(--gold-accent);
 }
 
 .form-stack {
@@ -1489,38 +1621,7 @@ button:disabled {
 }
 
 
-/* Multi-cluster Tabs & Dynamic Slot Pricing Styles */
-.cluster-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.cluster-tabs button {
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: #ffffff;
-  color: var(--text-body);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.cluster-tabs button:hover:not(.active) {
-  background: var(--court-50);
-  border-color: var(--court-700);
-}
-
-.cluster-tabs button.active {
-  background: var(--court-800);
-  border-color: var(--court-900);
-  color: #ffffff;
-}
-
+/* Multi-cluster Group & Dynamic Slot Pricing Styles */
 .cluster-group-row td {
   background: var(--court-100) !important;
   color: var(--court-900);

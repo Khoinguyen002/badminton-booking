@@ -22,6 +22,16 @@ import {
   updateCourt,
 } from '../api/client';
 import { DatePicker } from './DatePicker';
+import {
+  BookingIcon,
+  ChevronRightIcon,
+  ClusterIcon,
+  CourtIcon,
+  MapPinIcon,
+  TrendDownIcon,
+  TrendUpIcon,
+  ZapIcon,
+} from './icons';
 
 const STATUS_LABELS: Record<BookingStatus, string> = {
   PENDING: 'Chờ xác nhận',
@@ -369,7 +379,9 @@ export function AdminSection() {
           className={`admin-main-tab-btn ${activeAdminTab === 'courts' ? 'active' : ''}`}
           onClick={() => setActiveAdminTab('courts')}
         >
-          <span className="tab-icon">🏸</span>
+          <span className="tab-icon">
+            <CourtIcon size={18} />
+          </span>
           <span>Quản lý Sân</span>
           <span className="tab-count-badge">{courts.length}</span>
         </button>
@@ -381,7 +393,9 @@ export function AdminSection() {
           className={`admin-main-tab-btn ${activeAdminTab === 'clusters' ? 'active' : ''}`}
           onClick={() => setActiveAdminTab('clusters')}
         >
-          <span className="tab-icon">🏢</span>
+          <span className="tab-icon">
+            <ClusterIcon size={18} />
+          </span>
           <span>Quản lý Cụm sân</span>
           <span className="tab-count-badge">{clusters.length}</span>
         </button>
@@ -393,7 +407,9 @@ export function AdminSection() {
           className={`admin-main-tab-btn ${activeAdminTab === 'bookings' ? 'active' : ''}`}
           onClick={() => setActiveAdminTab('bookings')}
         >
-          <span className="tab-icon">📋</span>
+          <span className="tab-icon">
+            <BookingIcon size={18} />
+          </span>
           <span>Duyệt đơn đặt sân</span>
           <span className="tab-count-badge">{bookings.length}</span>
         </button>
@@ -493,7 +509,8 @@ export function AdminSection() {
                       className="btn-quick-fill"
                       onClick={handleApplyBaseToAllNewSlots}
                     >
-                      ⚡ Đặt toàn bộ 16 khung giờ = {Number(newBasePrice).toLocaleString('vi-VN')}đ
+                      <ZapIcon size={14} />
+                      <span>Đặt toàn bộ 16 khung giờ = {Number(newBasePrice).toLocaleString('vi-VN')}đ</span>
                     </button>
                   )}
                 </div>
@@ -513,15 +530,7 @@ export function AdminSection() {
                               }`}
                               aria-hidden="true"
                             >
-                              {trend === 'down' ? (
-                                <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
-                                  <path d="M6 2.5V9.5M6 9.5L3 6.5M6 9.5L9 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                              ) : (
-                                <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
-                                  <path d="M6 9.5V2.5M6 2.5L3 5.5M6 2.5L9 5.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                              )}
+                              {trend === 'down' ? <TrendDownIcon size={9} /> : <TrendUpIcon size={9} />}
                             </span>
                           )}
                         </span>
@@ -681,7 +690,8 @@ export function AdminSection() {
                         className="btn-quick-fill"
                         onClick={handleApplyBaseToAllEditSlots}
                       >
-                        ⚡ Đặt toàn bộ 16 giờ = {Number(editingCourt.basePrice).toLocaleString('vi-VN')}đ
+                        <ZapIcon size={14} />
+                        <span>Đặt toàn bộ 16 giờ = {Number(editingCourt.basePrice).toLocaleString('vi-VN')}đ</span>
                       </button>
                     )}
                   </div>
@@ -702,15 +712,7 @@ export function AdminSection() {
                                 }`}
                                 aria-hidden="true"
                               >
-                                {trend === 'down' ? (
-                                  <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
-                                    <path d="M6 2.5V9.5M6 9.5L3 6.5M6 9.5L9 6.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                                  </svg>
-                                ) : (
-                                  <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
-                                    <path d="M6 9.5V2.5M6 2.5L3 5.5M6 2.5L9 5.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                                  </svg>
-                                )}
+                                {trend === 'down' ? <TrendDownIcon size={9} /> : <TrendUpIcon size={9} />}
                               </span>
                             )}
                           </span>
@@ -785,7 +787,10 @@ export function AdminSection() {
                         <td><strong>#{c.id}</strong></td>
                         <td>
                           <span className="cluster-badge">{c.clusterName}</span>
-                          <div className="court-meta">📍 {c.clusterAddress}</div>
+                          <div className="court-meta">
+                            <MapPinIcon size={13} className="meta-pin-icon" />
+                            <span>{c.clusterAddress}</span>
+                          </div>
                         </td>
                         <td>
                           <strong>{c.name}</strong>
@@ -945,7 +950,10 @@ export function AdminSection() {
                               }
                             />
                           ) : (
-                            <span>📍 {cluster.address}</span>
+                            <span className="court-meta">
+                              <MapPinIcon size={13} className="meta-pin-icon" />
+                              <span>{cluster.address}</span>
+                            </span>
                           )}
                         </td>
                         <td>
@@ -1004,7 +1012,8 @@ export function AdminSection() {
                                 }}
                                 title="Xem và quản lý các sân con thuộc cụm này"
                               >
-                                Quản lý {courtCount} sân con →
+                                <span>Quản lý {courtCount} sân con</span>
+                                <ChevronRightIcon size={13} />
                               </button>
                             </>
                           )}

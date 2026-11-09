@@ -5,6 +5,7 @@ import {
   setStoredToken,
   UserDto,
 } from '../api/client';
+import { KeyIcon, UserIcon } from './icons';
 
 interface AuthSectionProps {
   onAuthSuccess: (user: UserDto) => void;
@@ -45,20 +46,26 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
 
   return (
     <section className="auth-box">
-      <div className="mode-tabs">
+      <div className="mode-tabs" role="tablist">
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === 'login'}
           className={mode === 'login' ? 'active' : ''}
           onClick={() => switchMode('login')}
         >
-          Đăng nhập tài khoản
+          <KeyIcon size={15} />
+          <span>Đăng nhập tài khoản</span>
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={mode === 'register'}
           className={mode === 'register' ? 'active' : ''}
           onClick={() => switchMode('register')}
         >
-          Đăng ký khách hàng mới
+          <UserIcon size={15} />
+          <span>Đăng ký khách hàng mới</span>
         </button>
       </div>
 

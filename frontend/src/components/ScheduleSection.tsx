@@ -15,6 +15,7 @@ import {
   UserDto,
 } from '../api/client';
 import { DatePicker } from './DatePicker';
+import { CheckIcon, MapPinIcon, TrendDownIcon, TrendUpIcon } from './icons';
 
 interface ScheduleSectionProps {
   user: UserDto | null;
@@ -342,17 +343,13 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
         <span><i className="dot dot-disabled" /> Không khả dụng</span>
         <span>
           <span className="slot-corner-badge slot-corner-down legend-corner-badge" aria-hidden="true">
-            <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
-              <path d="M6 2.5V9.5M6 9.5L3 6.5M6 9.5L9 6.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <TrendDownIcon size={9} />
           </span>
           Giảm giá (thấp hơn giá gốc)
         </span>
         <span>
           <span className="slot-corner-badge slot-corner-up legend-corner-badge" aria-hidden="true">
-            <svg width="9" height="9" viewBox="0 0 12 12" fill="none">
-              <path d="M6 9.5V2.5M6 2.5L3 5.5M6 2.5L9 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <TrendUpIcon size={9} />
           </span>
           Giờ cao điểm (cao hơn giá gốc)
         </span>
@@ -424,7 +421,8 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
                           <span className="cluster-count-pill">{group.items.length} sân</span>
                           {group.clusterAddress && (
                             <span className="cluster-address-text">
-                              📍 {group.clusterAddress}
+                              <MapPinIcon size={13} className="meta-pin-icon" />
+                              <span>{group.clusterAddress}</span>
                             </span>
                           )}
                         </div>
@@ -528,32 +526,21 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
                                           aria-hidden="true"
                                         >
                                           {trend === 'down' ? (
-                                            <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
-                                              <path
-                                                d="M6 2.5V9.5M6 9.5L3 6.5M6 9.5L9 6.5"
-                                                stroke="currentColor"
-                                                strokeWidth="2.2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                              />
-                                            </svg>
+                                            <TrendDownIcon size={8} />
                                           ) : (
-                                            <svg width="8" height="8" viewBox="0 0 12 12" fill="none">
-                                              <path
-                                                d="M6 9.5V2.5M6 2.5L3 5.5M6 2.5L9 5.5"
-                                                stroke="currentColor"
-                                                strokeWidth="2.2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                              />
-                                            </svg>
+                                            <TrendUpIcon size={8} />
                                           )}
                                         </span>
                                       )}
                                       <span className="slot-main-text">
-                                        {isSelected
-                                          ? `✓ ${formatCompactVnd(slotPrice)}`
-                                          : formatCompactVnd(slotPrice)}
+                                        {isSelected ? (
+                                          <span className="slot-check-text">
+                                            <CheckIcon size={10} />
+                                            <span>{formatCompactVnd(slotPrice)}</span>
+                                          </span>
+                                        ) : (
+                                          formatCompactVnd(slotPrice)
+                                        )}
                                       </span>
                                     </>
                                   )}
