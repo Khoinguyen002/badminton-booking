@@ -928,6 +928,156 @@ button:disabled {
   gap: 10px;
 }
 
+/* Admin Tabs & Auto-shown Hourly Editor Styles */
+.admin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-main-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(6, 53, 36, 0.05);
+  margin-bottom: 8px;
+}
+
+.admin-main-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.admin-main-tab-btn:hover:not(.active) {
+  color: var(--court-900);
+  background: var(--court-50);
+}
+
+.admin-main-tab-btn.active {
+  background: var(--court-800);
+  color: #ffffff;
+  border-color: var(--court-900);
+  box-shadow: 0 3px 8px rgba(6, 53, 36, 0.2);
+}
+
+.admin-main-tab-btn .tab-icon {
+  font-size: 15px;
+}
+
+.admin-main-tab-btn .tab-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+}
+
+.admin-main-tab-btn.active .tab-count-badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.admin-tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.base-price-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.base-price-input-row input {
+  flex: 1;
+}
+
+.btn-quick-fill {
+  white-space: nowrap;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--court-800);
+  background: var(--court-50);
+  border: 1px solid var(--court-700);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-quick-fill:hover {
+  background: var(--court-100);
+  color: var(--court-900);
+  border-color: var(--court-800);
+}
+
+.hourly-editor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.hourly-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hourly-editor-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--court-900);
+  display: block;
+}
+
+.hourly-editor-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: block;
+}
+
+.court-price-display {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.court-price-display strong {
+  font-size: 13.5px;
+  color: var(--court-900);
+}
+
 .hourly-editor-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));

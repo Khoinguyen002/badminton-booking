@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0e5a3f" />
+      <stop offset="100%" stop-color="#063524" />
+    </linearGradient>
+    <linearGradient id="corkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="60%" stop-color="#d4b46a" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+    <linearGradient id="featherGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background badge -->
+  <rect width="32" height="32" rx="7" fill="url(#bgGrad)" />
+
+  <!-- Shuttlecock group -->
+  <g id="shuttlecock">
+    <!-- Feathers fan -->
+    <path
+      d="M7 6 L12 18 L20 18 L25 6 L22 5.5 L19.5 6 L16 5.5 L12.5 6 L10 5.5 Z"
+      fill="url(#featherGrad)"
+    />
+
+    <!-- Individual feather spines/ribs -->
+    <line x1="9" y1="6" x2="13" y2="18" stroke="#cbd5e1" stroke-width="0.8" />
+    <line x1="12.5" y1="6" x2="14.5" y2="18" stroke="#cbd5e1" stroke-width="0.8" />
+    <line x1="16" y1="5.5" x2="16" y2="18" stroke="#cbd5e1" stroke-width="0.9" />
+    <line x1="19.5" y1="6" x2="17.5" y2="18" stroke="#cbd5e1" stroke-width="0.8" />
+    <line x1="23" y1="6" x2="19" y2="18" stroke="#cbd5e1" stroke-width="0.8" />
+
+    <!-- Two thread bands securing the feathers -->
+    <path d="M8.5 10.5 Q16 12 23.5 10.5" stroke="#d4b46a" stroke-width="1.2" fill="none" stroke-linecap="round" />
+    <path d="M10.2 14.5 Q16 15.8 21.8 14.5" stroke="#d4b46a" stroke-width="1.2" fill="none" stroke-linecap="round" />
+
+    <!-- Dark collar band separating feathers and cork -->
+    <path d="M12 18 L20 18 L20 19 L12 19 Z" fill="#1e293b" />
+
+    <!-- Cork dome at bottom -->
+    <path
+      d="M12 19 Q12 26 16 26 Q20 26 20 19 Z"
+      fill="url(#corkGrad)"
+    />
+  </g>
+</svg>
