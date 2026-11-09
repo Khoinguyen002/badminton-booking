@@ -58,7 +58,7 @@ export interface BookingListItemDto extends BookingDto {
   createdAt: string;
 }
 
-export type PriceTrend = 'down' | 'up' | 'same';
+export type PriceTrend = 'down' | 'up' | 'same' | 'disabled';
 
 export function getCourtSlotPrice(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
@@ -67,13 +67,22 @@ export function getCourtSlotPrice(
   const raw =
     court.slotPrices?.[hour] ??
     (court.slotPrices as Record<string, number> | undefined)?.[String(hour)];
+  if (raw === 0) return 0;
   return typeof raw === 'number' && raw > 0 ? raw : court.pricePerHour;
+}
+
+export function isSlotAvailable(
+  court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
+  hour: number,
+): boolean {
+  return getCourtSlotPrice(court, hour) > 0;
 }
 
 export function getCourtMinPrice(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
 ): number {
-  return Math.min(...SLOT_HOURS.map((hour) => getCourtSlotPrice(court, hour)));
+  const valid = SLOT_HOURS.map((hour) => getCourtSlotPrice(court, hour)).filter((p) => p > 0);
+  return valid.length > 0 ? Math.min(...valid) : court.pricePerHour;
 }
 
 export function getCourtReferencePrice(
@@ -89,6 +98,7 @@ export function getSlotPriceTrend(
   slotPrice: number,
   referencePrice: number,
 ): PriceTrend {
+  if (slotPrice <= 0) return 'disabled';
   if (referencePrice <= 0 || slotPrice === referencePrice) return 'same';
   return slotPrice < referencePrice ? 'down' : 'up';
 }
@@ -97,18 +107,24 @@ export function getCourtAveragePrice(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
 ): number {
   let sum = 0;
+  let count = 0;
   for (const hour of SLOT_HOURS) {
-    sum += getCourtSlotPrice(court, hour);
+    const p = getCourtSlotPrice(court, hour);
+    if (p > 0) {
+      sum += p;
+      count += 1;
+    }
   }
-  return Math.round(sum / SLOT_HOURS.length);
+  return count > 0 ? Math.round(sum / count) : 0;
 }
 
 export function getSlotPriceDeltaPct(slotPrice: number, avgPrice: number): number {
-  if (avgPrice <= 0) return 0;
+  if (avgPrice <= 0 || slotPrice <= 0) return 0;
   return Math.round(((slotPrice - avgPrice) / avgPrice) * 100);
 }
 
 export function formatCompactVnd(amount: number): string {
+  if (amount <= 0) return 'Khóa';
   const inThousands = amount / 1000;
   if (Number.isInteger(inThousands)) {
     return `${inThousands}k`;

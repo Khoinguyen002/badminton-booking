@@ -112,7 +112,7 @@ export class CourtRepository extends BaseRepository {
     const count = Number(courtsCountRes.rows[0]?.count ?? 0);
     if (count > 0) {
       throw new ConflictError(
-        `Không thể xóa điểm sân này vì vẫn còn ${count} sân con trực thuộc. Vui lòng chuyển hoặc xóa các sân con trước.`,
+        `Không thể xóa điểm sân này vì vẫn còn ${count} sân trực thuộc. Vui lòng chuyển hoặc xóa các sân trước.`,
       );
     }
     const result = await this.pool.query(

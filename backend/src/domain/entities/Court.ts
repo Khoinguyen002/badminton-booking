@@ -80,19 +80,20 @@ export class Court {
       if (
         typeof candidate !== 'number' ||
         !Number.isInteger(candidate) ||
-        candidate <= 0 ||
+        candidate < 0 ||
         candidate > Court.MAX_PRICE_PER_HOUR
       ) {
         throw new ValidationError(
-          `Đơn giá khung giờ ${String(hour).padStart(2, '0')}h phải là số nguyên dương (tối đa 100.000.000đ).`,
+          `Đơn giá khung giờ ${String(hour).padStart(2, '0')}h phải là số nguyên không âm (tối đa 100.000.000đ).`,
         );
       }
 
       normalizedSlotPrices[hour] = candidate;
     }
 
-    const minSlotPrice = Math.min(...Object.values(normalizedSlotPrices));
-    const resolvedBasePrice = fallbackPrice ?? minSlotPrice;
+    const activeSlotPrices = Object.values(normalizedSlotPrices).filter((p) => p > 0);
+    const minSlotPrice = activeSlotPrices.length > 0 ? Math.min(...activeSlotPrices) : 0;
+    const resolvedBasePrice = fallbackPrice ?? (minSlotPrice > 0 ? minSlotPrice : 70000);
 
     if (props.status !== 'ACTIVE' && props.status !== 'MAINTENANCE') {
       throw new ValidationError(
@@ -167,7 +168,9 @@ export class Court {
   public getPriceForHour(hour: number): number {
     const price = this.props.slotPrices[hour];
     if (typeof price !== 'number' || price <= 0) {
-      throw new ValidationError(`Khung giờ ${hour}h không hợp lệ.`);
+      throw new ValidationError(
+        `Khung giờ ${String(hour).padStart(2, '0')}h hiện không khả dụng để đặt lịch.`,
+      );
     }
     return price;
   }

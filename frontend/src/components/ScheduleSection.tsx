@@ -109,6 +109,8 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
 
   const toggleSlot = (courtId: number, hour: number) => {
     if (user?.role === 'ADMIN') return;
+    const targetCourt = courts.find((c) => c.id === courtId);
+    if (!targetCourt || getCourtSlotPrice(targetCourt, hour) <= 0) return;
     setFeedback(null);
 
     setSelections((prev) => {
@@ -479,20 +481,22 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
                           const isBooked = court.bookedHours.includes(hour);
                           const past = isPastSlot(selectedDate, hour);
                           const isSelected = selectedHoursForCourt.includes(hour);
-                          const disabled =
-                            isMaintenance || isBooked || past || user?.role === 'ADMIN';
-
                           const slotPrice = getCourtSlotPrice(court, hour);
+                          const isSlotDisabled = slotPrice <= 0;
+                          const disabled =
+                            isMaintenance || isBooked || past || isSlotDisabled || user?.role === 'ADMIN';
+
                           const trend = getSlotPriceTrend(slotPrice, refPrice);
 
                           let cls = 'slot-btn ';
                           if (isBooked) cls += 'slot-booked';
-                          else if (isMaintenance || past) cls += 'slot-disabled';
+                          else if (isMaintenance || past || isSlotDisabled) cls += 'slot-disabled';
                           else if (isSelected) cls += 'slot-selected';
                           else cls += 'slot-free';
 
-                          const trendHint =
-                            trend === 'up'
+                          const trendHint = isSlotDisabled
+                            ? 'Khung giờ khóa (Không khả dụng)'
+                            : trend === 'up'
                               ? 'Cao hơn giá gốc'
                               : trend === 'down'
                                 ? 'Giảm so với giá gốc'
@@ -507,13 +511,19 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
                                   type="button"
                                   className={cls}
                                   disabled={disabled || submitting}
-                                  title={`${court.clusterName} - ${court.name} (${hour}:00-${hour + 1}:00) | Giá: ${slotPrice.toLocaleString('vi-VN')}đ (${trendHint}: ${refPrice.toLocaleString('vi-VN')}đ)`}
+                                  title={
+                                    isSlotDisabled
+                                      ? `${court.clusterName} - ${court.name} (${hour}:00-${hour + 1}:00) | Khung giờ không khả dụng`
+                                      : `${court.clusterName} - ${court.name} (${hour}:00-${hour + 1}:00) | Giá: ${slotPrice.toLocaleString('vi-VN')}đ (${trendHint}: ${refPrice.toLocaleString('vi-VN')}đ)`
+                                  }
                                   onClick={() => toggleSlot(court.id, hour)}
                                 >
                                   {isBooked ? (
                                     <span className="slot-main-text">Kín</span>
                                   ) : isMaintenance ? (
                                     <span className="slot-main-text">BT</span>
+                                  ) : isSlotDisabled ? (
+                                    <span className="slot-main-text">Khóa</span>
                                   ) : past ? (
                                     <span className="slot-main-text">—</span>
                                   ) : (

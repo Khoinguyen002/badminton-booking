@@ -1098,127 +1098,303 @@ button:disabled {
   animation: fadeIn 0.15s ease;
 }
 
-/* Venue Management Panel inside Admin Courts Tab */
-.venue-mgmt-section {
+/* Venue Accordion & Court Slot Pricing Layout */
+.venue-accordion-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 20px;
-  background: linear-gradient(180deg, #ffffff 0%, #f9fbf9 100%);
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  box-shadow: 0 4px 16px -4px rgba(6, 53, 36, 0.06);
+  gap: 14px;
 }
 
-.venue-mgmt-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.venue-mgmt-header-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.venue-mgmt-header-title h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--court-900);
-}
-
-.venue-mgmt-desc {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.venue-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-}
-
-.venue-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 14px 16px;
+.venue-accordion-item {
   background: #ffffff;
-  border: 1.5px solid var(--border-soft);
-  border-radius: 11px;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px -4px rgba(6, 53, 36, 0.06);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.venue-card:hover {
+.venue-accordion-item.is-expanded {
   border-color: rgba(14, 90, 63, 0.35);
-  box-shadow: 0 4px 14px rgba(6, 53, 36, 0.08);
+  box-shadow: 0 6px 20px -4px rgba(6, 53, 36, 0.1);
 }
 
-.venue-card.is-active-filter {
-  border-color: var(--court-700);
-  background: #fbfdfc;
-  box-shadow: 0 0 0 1px var(--court-700);
-}
-
-.venue-card-header {
+.venue-accordion-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbf9 100%);
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid transparent;
+  transition: all 0.15s ease;
 }
 
-.venue-card-title-group {
+.venue-accordion-header:hover {
+  background: linear-gradient(180deg, #fbfdfc 0%, #f0f6f3 100%);
+}
+
+.venue-accordion-item.is-expanded .venue-accordion-header {
+  border-bottom-color: var(--border-soft);
+  background: linear-gradient(180deg, #f7faf8 0%, #edf5f0 100%);
+}
+
+.venue-accordion-title-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.venue-card-name {
-  font-size: 14.5px;
+.venue-accordion-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--court-100);
+  color: var(--court-800);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.venue-accordion-chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.venue-accordion-name {
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--court-900);
 }
 
-.venue-card-body {
+.venue-accordion-header-address {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 6px;
   font-size: 12.5px;
-}
-
-.venue-card-address {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  color: var(--court-800);
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.venue-card-desc {
   color: var(--text-muted);
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
-.venue-card-actions {
+.venue-accordion-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  gap: 8px;
+}
+
+.venue-accordion-content {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #ffffff;
+  animation: fadeIn 0.15s ease;
+}
+
+.venue-accordion-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--court-50);
+  border: 1px solid var(--border-soft);
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.venue-accordion-meta-bar .meta-address {
+  display: flex;
+  align-items: center;
   gap: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-soft);
-  margin-top: 2px;
+  font-weight: 600;
+  color: var(--court-900);
+}
+
+.venue-accordion-meta-bar .meta-desc {
+  color: var(--text-muted);
+}
+
+/* Court Item inside Accordion */
+.court-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.court-item-card {
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.15s ease;
+}
+
+.court-item-card:hover {
+  border-color: rgba(14, 90, 63, 0.4);
+  box-shadow: 0 4px 12px rgba(6, 53, 36, 0.05);
+}
+
+.court-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.court-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.court-item-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--court-900);
+}
+
+.court-item-location {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.court-item-ref-price {
+  font-size: 13px;
+  color: var(--court-800);
+  background: var(--court-50);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(14, 90, 63, 0.15);
+}
+
+.court-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Hourly Slot Pricing Strip */
+.court-hourly-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fbfdfc;
+  border: 1px solid #e5eee8;
+  border-radius: 9px;
+  padding: 10px 14px;
+}
+
+.court-hourly-strip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--court-800);
+  font-weight: 600;
+}
+
+.court-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 6px;
+}
+
+.court-slot-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 4px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  position: relative;
+  transition: all 0.12s ease;
+  min-height: 48px;
+}
+
+.court-slot-pill .court-slot-hour {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.court-slot-pill .court-slot-price {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.court-slot-pill.slot-trend-down {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.court-slot-pill.slot-trend-down .court-slot-price {
+  color: #15803d;
+}
+
+.court-slot-pill.slot-trend-up {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.court-slot-pill.slot-trend-up .court-slot-price {
+  color: #c2410c;
+}
+
+.court-slot-pill.slot-disabled {
+  background: #f4f7f5;
+  border-color: #cbd5e1;
+  opacity: 0.75;
+}
+
+.court-slot-pill.slot-disabled .court-slot-price {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.court-slot-indicator {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.court-slot-indicator.up {
+  color: #ea580c;
+}
+
+.court-slot-indicator.down {
+  color: #16a34a;
+}
+
+.court-slot-indicator.lock {
+  color: #94a3b8;
+}
+
+.empty-courts-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: #f9fbf9;
+  border: 1px dashed var(--border-strong);
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 .btn-card-action {
@@ -1547,17 +1723,67 @@ button:disabled {
   border: 1px solid var(--border-soft);
   border-radius: 8px;
   font-size: 12px;
+  transition: all 0.12s ease;
+}
+
+.hourly-cell.is-disabled {
+  background: #fdf2f2;
+  border-color: #fca5a5;
 }
 
 .hourly-cell-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 4px;
+}
+
+.hourly-cell-status-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.slot-avail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border-soft);
+  background: #ffffff;
+  color: var(--court-800);
+  transition: all 0.12s ease;
+  line-height: 1.2;
+}
+
+.slot-avail-toggle:hover {
+  background: var(--court-100);
+  border-color: var(--court-600);
+}
+
+.slot-avail-toggle.is-locked {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #991b1b;
+}
+
+.slot-avail-toggle.is-locked:hover {
+  background: #fecaca;
 }
 
 .hourly-cell input {
   padding: 6px 8px;
   font-size: 12.5px;
+}
+
+.hourly-cell.is-disabled input {
+  background: #fff5f5;
+  color: #991b1b;
+  border-color: #fca5a5;
 }
 
 .tier-summary-chips {
