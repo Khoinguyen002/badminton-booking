@@ -38,7 +38,7 @@ import {
   TrashIcon,
   TrendDownIcon,
   TrendUpIcon,
-  ZapIcon,
+  UnlockIcon,
 } from './icons';
 
 const STATUS_LABELS: Record<BookingStatus, string> = {
@@ -153,6 +153,25 @@ export function AdminSection() {
   useEffect(() => {
     void loadData(filterDate);
   }, [filterDate, loadData]);
+
+  // Lock background page scrolling when any modal dialog is open
+  const isAnyModalOpen = Boolean(
+    viewingCluster ||
+    isAddingClusterModal ||
+    editingClusterModal ||
+    showAddCourtForm ||
+    editingCourt,
+  );
+
+  useEffect(() => {
+    if (isAnyModalOpen) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+  }, [isAnyModalOpen]);
 
   const visibleClusters = useMemo(() => {
     if (filterClusterId === 'ALL') return clusters;
@@ -1456,26 +1475,14 @@ export function AdminSection() {
 
                   <label className="field">
                     <span>Giá gốc tham chiếu (Base)</span>
-                    <div className="base-price-input-row">
-                      <input
-                        type="number"
-                        min={0}
-                        step={1000}
-                        placeholder="Để trống = tự lấy giá thấp nhất"
-                        value={newBasePrice}
-                        onChange={(e) => setNewBasePrice(e.target.value)}
-                      />
-                      {Number(newBasePrice) > 0 && (
-                        <button
-                          type="button"
-                          className="btn-quick-fill"
-                          onClick={handleApplyBaseToAllNewSlots}
-                          title="Đặt tất cả 16 khung giờ theo giá gốc này"
-                        >
-                          Áp dụng cho 16 giờ
-                        </button>
-                      )}
-                    </div>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1000}
+                      placeholder="Để trống = tự lấy giá thấp nhất"
+                      value={newBasePrice}
+                      onChange={(e) => setNewBasePrice(e.target.value)}
+                    />
                   </label>
                 </div>
 
@@ -1485,7 +1492,7 @@ export function AdminSection() {
                     <div>
                       <span className="hourly-editor-title">Bảng giá chi tiết 16 khung giờ trong ngày (06h – 22h)</span>
                       <span className="hourly-editor-hint">
-                        (Mặc định tất cả khung giờ khả dụng; nhấn [Khóa] để tạm dừng nhận đặt trong khung giờ tương ứng)
+                        (Mặc định tất cả khung giờ khả dụng; nhấn icon ổ khóa để tạm dừng nhận đặt)
                       </span>
                     </div>
                     {Number(newBasePrice) > 0 && (
@@ -1493,9 +1500,9 @@ export function AdminSection() {
                         type="button"
                         className="btn-quick-fill"
                         onClick={handleApplyBaseToAllNewSlots}
+                        title="Đặt tất cả 16 khung giờ theo giá gốc này"
                       >
-                        <ZapIcon size={14} />
-                        <span>Đặt toàn bộ 16 khung giờ = {Number(newBasePrice).toLocaleString('vi-VN')}đ</span>
+                        Áp dụng cho 16 giờ
                       </button>
                     )}
                   </div>
@@ -1525,15 +1532,9 @@ export function AdminSection() {
                                 className={`slot-avail-toggle ${isLocked ? 'is-locked' : ''}`}
                                 onClick={() => toggleNewSlotAvailable(hour)}
                                 title={isLocked ? 'Khung giờ đang bị khóa. Nhấn để mở lại' : 'Nhấn để khóa khung giờ này'}
+                                aria-label={isLocked ? `Mở khung giờ ${hour}h` : `Khóa khung giờ ${hour}h`}
                               >
-                                {isLocked ? (
-                                  <span>Mở</span>
-                                ) : (
-                                  <>
-                                    <LockIcon size={10} />
-                                    <span>Khóa</span>
-                                  </>
-                                )}
+                                {isLocked ? <UnlockIcon size={12} /> : <LockIcon size={12} />}
                               </button>
                             </div>
                           </div>
@@ -1596,80 +1597,80 @@ export function AdminSection() {
             aria-modal="true"
             aria-labelledby="modal-edit-court-title"
           >
-            <div className="modal-header">
-              <div className="modal-header-title">
-                <CourtIcon size={20} />
-                <h3 id="modal-edit-court-title">
-                  Chỉnh sửa sân #{editingCourt.id}: {editingCourt.name}
-                </h3>
-                <span className="avg-preview-badge">
-                  Mốc gốc so sánh:{' '}
-                  <strong>
-                    {resolveRefPrice(editingCourt.basePrice, editingCourt.slotPrices).toLocaleString('vi-VN')}đ/h
-                  </strong>
-                </span>
+            <form onSubmit={(e) => { e.preventDefault(); void handleSaveEditingCourt(); }}>
+              <div className="modal-header">
+                <div className="modal-header-title">
+                  <CourtIcon size={20} />
+                  <h3 id="modal-edit-court-title">
+                    Chỉnh sửa sân #{editingCourt.id}: {editingCourt.name}
+                  </h3>
+                  <span className="avg-preview-badge">
+                    Mốc gốc so sánh:{' '}
+                    <strong>
+                      {resolveRefPrice(editingCourt.basePrice, editingCourt.slotPrices).toLocaleString('vi-VN')}đ/h
+                    </strong>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn-modal-close"
+                  onClick={() => setEditingCourt(null)}
+                  aria-label="Đóng modal"
+                >
+                  <CloseIcon size={16} />
+                </button>
               </div>
-              <button
-                type="button"
-                className="btn-modal-close"
-                onClick={() => setEditingCourt(null)}
-                aria-label="Đóng modal"
-              >
-                <CloseIcon size={16} />
-              </button>
-            </div>
 
-            <div className="modal-body">
-              <div className="pricing-grid-row">
-                <label className="field">
-                  <span>Thuộc Điểm sân</span>
-                  <select
-                    value={editingCourt.clusterId}
-                    onChange={(e) =>
-                      setEditingCourt({
-                        ...editingCourt,
-                        clusterId: Number(e.target.value),
-                      })
-                    }
-                  >
-                    {clusters.map((cluster) => (
-                      <option key={cluster.id} value={cluster.id}>
-                        {cluster.name} — {cluster.address}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              <div className="modal-body">
+                <div className="pricing-grid-row">
+                  <label className="field">
+                    <span>Thuộc Điểm sân</span>
+                    <select
+                      value={editingCourt.clusterId}
+                      onChange={(e) =>
+                        setEditingCourt({
+                          ...editingCourt,
+                          clusterId: Number(e.target.value),
+                        })
+                      }
+                    >
+                      {clusters.map((cluster) => (
+                        <option key={cluster.id} value={cluster.id}>
+                          {cluster.name} — {cluster.address}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
 
-                <label className="field">
-                  <span>Tên sân</span>
-                  <input
-                    type="text"
-                    required
-                    value={editingCourt.name}
-                    onChange={(e) =>
-                      setEditingCourt({ ...editingCourt, name: e.target.value })
-                    }
-                  />
-                </label>
+                  <label className="field">
+                    <span>Tên sân</span>
+                    <input
+                      type="text"
+                      required
+                      value={editingCourt.name}
+                      onChange={(e) =>
+                        setEditingCourt({ ...editingCourt, name: e.target.value })
+                      }
+                    />
+                  </label>
 
-                <label className="field">
-                  <span>Vị trí cụ thể trong điểm sân</span>
-                  <input
-                    type="text"
-                    placeholder="Ví dụ: Khu A - Gần cổng chính"
-                    value={editingCourt.locationDetail}
-                    onChange={(e) =>
-                      setEditingCourt({
-                        ...editingCourt,
-                        locationDetail: e.target.value,
-                      })
-                    }
-                  />
-                </label>
+                  <label className="field">
+                    <span>Vị trí cụ thể trong điểm sân</span>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Khu A - Gần cổng chính"
+                      value={editingCourt.locationDetail}
+                      onChange={(e) =>
+                        setEditingCourt({
+                          ...editingCourt,
+                          locationDetail: e.target.value,
+                        })
+                      }
+                    />
+                  </label>
 
-                <label className="field">
-                  <span>Giá gốc tham chiếu (Base)</span>
-                  <div className="base-price-input-row">
+                  <label className="field">
+                    <span>Giá gốc tham chiếu (Base)</span>
                     <input
                       type="number"
                       min={0}
@@ -1680,123 +1681,106 @@ export function AdminSection() {
                         setEditingCourt({ ...editingCourt, basePrice: e.target.value })
                       }
                     />
+                  </label>
+                </div>
+
+                {/* BẢNG GIÁ CHI TIẾT 16 KHUNG GIỜ VỚI NÚT KHÓA/MỞ CHUẨN */}
+                <div className="hourly-editor-section">
+                  <div className="hourly-editor-header">
+                    <div>
+                      <span className="hourly-editor-title">Bảng giá chi tiết 16 khung giờ (06h – 22h)</span>
+                      <span className="hourly-editor-hint">
+                        (Chỉnh sửa giá trực tiếp cho từng giờ; nhấn icon ổ khóa để tạm dừng nhận đặt)
+                      </span>
+                    </div>
                     {Number(editingCourt.basePrice) > 0 && (
                       <button
                         type="button"
                         className="btn-quick-fill"
                         onClick={handleApplyBaseToAllEditSlots}
-                        title="Đặt toàn bộ 16 khung giờ theo giá gốc này"
+                        title="Đặt tất cả 16 khung giờ theo giá gốc này"
                       >
                         Áp dụng cho 16 giờ
                       </button>
                     )}
                   </div>
-                </label>
-              </div>
 
-              {/* BẢNG GIÁ CHI TIẾT 16 KHUNG GIỜ VỚI NÚT KHÓA/MỞ CHUẨN */}
-              <div className="hourly-editor-section">
-                <div className="hourly-editor-header">
-                  <div>
-                    <span className="hourly-editor-title">Bảng giá chi tiết 16 khung giờ (06h – 22h)</span>
-                    <span className="hourly-editor-hint">
-                      (Chỉnh sửa giá trực tiếp cho từng giờ; nhấn [Khóa] để tạm dừng nhận đặt trong khung giờ tương ứng)
-                    </span>
-                  </div>
-                  {Number(editingCourt.basePrice) > 0 && (
-                    <button
-                      type="button"
-                      className="btn-quick-fill"
-                      onClick={handleApplyBaseToAllEditSlots}
-                    >
-                      <ZapIcon size={14} />
-                      <span>Đặt toàn bộ 16 giờ = {Number(editingCourt.basePrice).toLocaleString('vi-VN')}đ</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="hourly-editor-grid">
-                  {SLOT_HOURS.map((hour) => {
-                    const price = editingCourt.slotPrices[hour] ?? 0;
-                    const isLocked = price <= 0;
-                    const ref = resolveRefPrice(editingCourt.basePrice, editingCourt.slotPrices);
-                    const trend = getSlotPriceTrend(price, ref);
-                    return (
-                      <div key={hour} className={`hourly-cell ${isLocked ? 'is-disabled' : ''}`}>
-                        <div className="hourly-cell-top">
-                          <strong>{String(hour).padStart(2, '0')}h – {String(hour + 1).padStart(2, '0')}h</strong>
-                          <div className="hourly-cell-status-row">
-                            {!isLocked && trend !== 'same' && (
-                              <span
-                                className={`slot-corner-badge legend-corner-badge ${
-                                  trend === 'down' ? 'slot-corner-down' : 'slot-corner-up'
-                                }`}
-                                aria-hidden="true"
-                              >
-                                {trend === 'down' ? <TrendDownIcon size={9} /> : <TrendUpIcon size={9} />}
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              className={`slot-avail-toggle ${isLocked ? 'is-locked' : ''}`}
-                              onClick={() => toggleEditSlotAvailable(hour)}
-                              title={isLocked ? 'Khung giờ đang bị khóa. Nhấn để mở lại' : 'Nhấn để khóa khung giờ này'}
-                            >
-                              {isLocked ? (
-                                <span>Mở</span>
-                              ) : (
-                                <>
-                                  <LockIcon size={10} />
-                                  <span>Khóa</span>
-                                </>
+                  <div className="hourly-editor-grid">
+                    {SLOT_HOURS.map((hour) => {
+                      const price = editingCourt.slotPrices[hour] ?? 0;
+                      const isLocked = price <= 0;
+                      const ref = resolveRefPrice(editingCourt.basePrice, editingCourt.slotPrices);
+                      const trend = getSlotPriceTrend(price, ref);
+                      return (
+                        <div key={hour} className={`hourly-cell ${isLocked ? 'is-disabled' : ''}`}>
+                          <div className="hourly-cell-top">
+                            <strong>{String(hour).padStart(2, '0')}h – {String(hour + 1).padStart(2, '0')}h</strong>
+                            <div className="hourly-cell-status-row">
+                              {!isLocked && trend !== 'same' && (
+                                <span
+                                  className={`slot-corner-badge legend-corner-badge ${
+                                    trend === 'down' ? 'slot-corner-down' : 'slot-corner-up'
+                                  }`}
+                                  aria-hidden="true"
+                                >
+                                  {trend === 'down' ? <TrendDownIcon size={9} /> : <TrendUpIcon size={9} />}
+                                </span>
                               )}
-                            </button>
+                              <button
+                                type="button"
+                                className={`slot-avail-toggle ${isLocked ? 'is-locked' : ''}`}
+                                onClick={() => toggleEditSlotAvailable(hour)}
+                                title={isLocked ? 'Khung giờ đang bị khóa. Nhấn để mở lại' : 'Nhấn để khóa khung giờ này'}
+                                aria-label={isLocked ? `Mở khung giờ ${hour}h` : `Khóa khung giờ ${hour}h`}
+                              >
+                                {isLocked ? <UnlockIcon size={12} /> : <LockIcon size={12} />}
+                              </button>
+                            </div>
                           </div>
+                          <input
+                            type="number"
+                            min={0}
+                            step={1000}
+                            placeholder={isLocked ? 'Khóa' : 'Giá'}
+                            value={isLocked ? 0 : price}
+                            disabled={isLocked}
+                            onChange={(e) =>
+                              setEditingCourt({
+                                ...editingCourt,
+                                slotPrices: {
+                                  ...editingCourt.slotPrices,
+                                  [hour]: Number(e.target.value) || 0,
+                                },
+                              })
+                            }
+                          />
                         </div>
-                        <input
-                          type="number"
-                          min={0}
-                          step={1000}
-                          placeholder={isLocked ? 'Khóa' : 'Giá'}
-                          value={isLocked ? 0 : price}
-                          disabled={isLocked}
-                          onChange={(e) =>
-                            setEditingCourt({
-                              ...editingCourt,
-                              slotPrices: {
-                                ...editingCourt.slotPrices,
-                                [hour]: Number(e.target.value) || 0,
-                              },
-                            })
-                          }
-                        />
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="modal-footer">
-              <span className="muted" style={{ marginRight: 'auto', fontSize: '12.5px' }}>
-                Thay đổi giá sẽ áp dụng cho tất cả lượt đặt sân mới.
-              </span>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setEditingCourt(null)}
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                disabled={busyKey === `court-${editingCourt.id}`}
-                onClick={() => void handleSaveEditingCourt()}
-              >
-                {busyKey === `court-${editingCourt.id}` ? 'Đang lưu...' : 'Lưu cấu hình sân'}
-              </button>
-            </div>
+              <div className="modal-footer">
+                <span className="muted" style={{ marginRight: 'auto', fontSize: '12.5px' }}>
+                  Thay đổi giá sẽ áp dụng cho tất cả lượt đặt sân mới.
+                </span>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setEditingCourt(null)}
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={busyKey === `court-${editingCourt.id}`}
+                >
+                  {busyKey === `court-${editingCourt.id}` ? 'Đang lưu...' : 'Lưu cấu hình sân'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

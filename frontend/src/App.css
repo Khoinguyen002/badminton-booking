@@ -36,6 +36,11 @@
   box-sizing: border-box;
 }
 
+html {
+  scrollbar-gutter: stable;
+  overflow-y: scroll;
+}
+
 body {
   margin: 0;
   background-color: var(--bg-page);
@@ -1475,6 +1480,7 @@ button:disabled {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overscroll-behavior: contain;
   animation: modalFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1486,19 +1492,27 @@ button:disabled {
 .modal-dialog {
   width: 100%;
   max-width: 640px;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  max-height: calc(100dvh - 32px);
   background: #ffffff;
   border-radius: 16px;
   border: 1px solid rgba(14, 90, 63, 0.18);
   box-shadow: 0 20px 48px -10px rgba(6, 53, 36, 0.38), 0 8px 20px -6px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-dialog.modal-dialog-lg {
-  max-width: 920px;
+  max-width: min(940px, calc(100vw - 32px));
+}
+
+.modal-dialog > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 @keyframes modalPopIn {
@@ -1507,10 +1521,11 @@ button:disabled {
 }
 
 .modal-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 22px;
+  padding: 14px 22px;
   border-bottom: 1px solid var(--border-soft);
   background: linear-gradient(180deg, #fbfdfc 0%, #f4f8f6 100%);
   border-top-left-radius: 16px;
@@ -1521,11 +1536,13 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .modal-header-title h3 {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--court-900);
 }
@@ -1542,6 +1559,7 @@ button:disabled {
   color: var(--text-muted);
   cursor: pointer;
   transition: all 0.15s ease;
+  flex-shrink: 0;
 }
 
 .btn-modal-close:hover {
@@ -1550,22 +1568,74 @@ button:disabled {
 }
 
 .modal-body {
-  padding: 20px 22px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 .modal-footer {
+  flex-shrink: 0;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
-  padding: 14px 22px;
+  padding: 12px 22px;
   border-top: 1px solid var(--border-soft);
   background: #fafcfb;
   border-bottom-left-radius: 16px;
   border-bottom-right-radius: 16px;
+}
+
+/* Modal form controls responsive containment */
+.modal-body .pricing-grid-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modal-body .field {
+  min-width: 0;
+}
+
+.modal-body .base-price-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.modal-body .base-price-input-row input {
+  min-width: 80px;
+  flex: 1 1 80px;
+}
+
+.modal-dialog-lg .hourly-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.modal-dialog-lg .hourly-cell {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.modal-dialog-lg .hourly-cell input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 /* Detail Modal Specific Components */
@@ -1773,17 +1843,17 @@ button:disabled {
 .slot-avail-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 5px;
   cursor: pointer;
   border: 1px solid var(--border-soft);
   background: #ffffff;
   color: var(--court-800);
   transition: all 0.12s ease;
-  line-height: 1.2;
+  flex-shrink: 0;
 }
 
 .slot-avail-toggle:hover {
@@ -1796,7 +1866,6 @@ button:disabled {
   background: #e6f3ed;
   border-color: #6ee7b7;
   color: #065f46;
-  font-weight: 700;
 }
 
 .slot-avail-toggle.is-locked:hover {
