@@ -71,7 +71,7 @@ export function AdminSection() {
   const [filterClusterId, setFilterClusterId] = useState<number | 'ALL'>('ALL');
   const [filterBookingStatus, setFilterBookingStatus] = useState<BookingStatus | 'ALL'>('ALL');
 
-  // Form tạo Điểm sân / Cụm sân mới
+  // Form tạo Điểm sân mới
   const [newClusterTitle, setNewClusterTitle] = useState('');
   const [newClusterAddress, setNewClusterAddress] = useState('');
   const [newClusterDesc, setNewClusterDesc] = useState('');
@@ -370,7 +370,7 @@ export function AdminSection() {
         </div>
       )}
 
-      {/* THANH CHUYỂN TAB ĐIỀU KHIỂN: SÂN CON / CỤM SÂN / ĐƠN ĐẶT */}
+      {/* THANH CHUYỂN TAB ĐIỀU KHIỂN: SÂN CON / ĐIỂM SÂN / ĐƠN ĐẶT */}
       <div className="admin-main-tabs" role="tablist" aria-label="Thanh quản trị">
         <button
           type="button"
@@ -396,7 +396,7 @@ export function AdminSection() {
           <span className="tab-icon">
             <ClusterIcon size={18} />
           </span>
-          <span>Quản lý Cụm sân</span>
+          <span>Quản lý Điểm sân</span>
           <span className="tab-count-badge">{clusters.length}</span>
         </button>
 
@@ -421,7 +421,7 @@ export function AdminSection() {
           <div>
             <h2 className="section-title">Quản lý Sân con &amp; Giá theo từng khung giờ</h2>
             <p className="muted">
-              Quản lý danh sách sân con, vị trí cụ thể trong cụm và cấu hình giá chi tiết trực tiếp cho từng khung giờ (06h – 22h). Khung giờ có giá bằng giá gốc sẽ không hiện badge, cao hơn hiện chấm đỏ ↑ và thấp hơn hiện chấm xanh ↓.
+              Quản lý danh sách sân con, vị trí cụ thể trong điểm sân và cấu hình giá chi tiết trực tiếp cho từng khung giờ (06h – 22h). Khung giờ có giá bằng giá gốc sẽ không hiện badge, cao hơn hiện chấm đỏ ↑ và thấp hơn hiện chấm xanh ↓.
             </p>
 
             <form onSubmit={handleAddCourt} className="pricing-card">
@@ -435,7 +435,7 @@ export function AdminSection() {
 
               <div className="pricing-grid-row">
                 <label className="field">
-                  <span>Thuộc Điểm sân / Cụm sân</span>
+                  <span>Thuộc Điểm sân</span>
                   <select
                     value={newClusterId}
                     onChange={(e) => setNewClusterId(Number(e.target.value))}
@@ -564,7 +564,7 @@ export function AdminSection() {
               </div>
             </form>
 
-            {/* TAB LỌC SÂN THEO CỤM */}
+            {/* TAB LỌC SÂN THEO ĐIỂM SÂN */}
             {clusters.length > 0 && (
               <div className="cluster-tabs">
                 <button
@@ -604,7 +604,7 @@ export function AdminSection() {
 
                 <div className="pricing-grid-row">
                   <label className="field">
-                    <span>Thuộc Điểm sân / Cụm sân</span>
+                    <span>Thuộc Điểm sân</span>
                     <select
                       value={editingCourt.clusterId}
                       onChange={(e) =>
@@ -766,7 +766,7 @@ export function AdminSection() {
                 <thead>
                   <tr>
                     <th>Mã sân</th>
-                    <th>Điểm sân / Cụm sân</th>
+                    <th>Điểm sân</th>
                     <th>Tên sân &amp; Vị trí cụ thể</th>
                     <th>Mốc giá gốc</th>
                     <th>Bảng giá các khung giờ</th>
@@ -850,26 +850,26 @@ export function AdminSection() {
         </div>
       )}
 
-      {/* ===================== TAB 2: QUẢN LÝ ĐIỂM SÂN / CỤM SÂN ===================== */}
+      {/* ===================== TAB 2: QUẢN LÝ ĐIỂM SÂN ===================== */}
       {activeAdminTab === 'clusters' && (
         <div className="admin-tab-pane">
           <div>
-            <h2 className="section-title">Quản lý Điểm sân / Cụm sân (Bảng court_clusters)</h2>
+            <h2 className="section-title">Quản lý Điểm sân (Bảng court_clusters)</h2>
             <p className="muted">
-              Mỗi cụm sân (điểm sân) đại diện cho một cơ sở hoạt động, quản lý địa chỉ, tiện ích và các sân cầu lông con trực thuộc.
+              Mỗi điểm sân đại diện cho một cơ sở hoạt động, quản lý địa chỉ, tiện ích và các sân cầu lông con trực thuộc.
             </p>
 
             <form onSubmit={handleAddCluster} className="pricing-card">
               <div className="pricing-card-header">
-                <strong>Thêm Điểm sân / Cụm sân mới</strong>
+                <strong>Thêm Điểm sân mới</strong>
               </div>
               <div className="pricing-grid-row">
                 <label className="field">
-                  <span>Tên điểm sân / cụm sân</span>
+                  <span>Tên điểm sân</span>
                   <input
                     type="text"
                     required
-                    placeholder="Ví dụ: Cụm Sân Bình Thạnh"
+                    placeholder="Ví dụ: Điểm Sân Bình Thạnh"
                     value={newClusterTitle}
                     onChange={(e) => setNewClusterTitle(e.target.value)}
                   />
@@ -910,8 +910,8 @@ export function AdminSection() {
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Mã cụm</th>
-                    <th>Tên điểm sân / cụm sân</th>
+                    <th>Mã điểm sân</th>
+                    <th>Tên điểm sân</th>
                     <th>Địa chỉ vị trí</th>
                     <th>Thông tin mô tả &amp; Tiện ích</th>
                     <th>Số sân con</th>
@@ -1010,7 +1010,7 @@ export function AdminSection() {
                                   setFilterClusterId(cluster.id);
                                   setActiveAdminTab('courts');
                                 }}
-                                title="Xem và quản lý các sân con thuộc cụm này"
+                                title="Xem và quản lý các sân con thuộc điểm sân này"
                               >
                                 <span>Quản lý {courtCount} sân con</span>
                                 <ChevronRightIcon size={13} />

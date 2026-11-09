@@ -233,7 +233,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
           <h2 className="section-title">Lịch sân & Giá theo khung giờ</h2>
           <p className="muted">
             {user?.role === 'ADMIN'
-              ? 'Xem tình trạng các cụm sân và biến động giá theo khung giờ trong ngày.'
+              ? 'Xem tình trạng các điểm sân và biến động giá theo khung giờ trong ngày.'
               : 'Có thể chọn cùng lúc nhiều sân và nhiều khung giờ. Khung giờ bằng giá gốc sẽ không hiện badge; giờ ưu đãi hiện chấm xanh và giờ cao điểm hiện chấm đỏ ở góc trên phải.'}
           </p>
         </div>
@@ -309,13 +309,13 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
         </div>
       ) : (
         clusters.length > 0 && (
-          <div className="cluster-tabs" role="tablist" aria-label="Bộ lọc cụm sân">
+          <div className="cluster-tabs" role="tablist" aria-label="Bộ lọc điểm sân">
             <button
               type="button"
               className={selectedCluster === 'ALL' ? 'active' : ''}
               onClick={() => setSelectedCluster('ALL')}
             >
-              Tất cả cụm sân ({courts.length})
+              Tất cả điểm sân ({courts.length})
             </button>
             {clusters.map((cluster) => {
               const count = courts.filter((c) => c.clusterName === cluster).length;
@@ -366,7 +366,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
           <table className="schedule-table">
             <thead>
               <tr>
-                <th className="sticky-col">Cụm sân / Sân &amp; Giá gốc</th>
+                <th className="sticky-col">Điểm sân / Sân &amp; Giá gốc</th>
                 {SLOT_HOURS.map((hour) => (
                   <th key={hour}>{String(hour).padStart(2, '0')}h</th>
                 ))}
@@ -375,7 +375,9 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
             <tbody>
               <tr className="cluster-group-row">
                 <td colSpan={SLOT_HOURS.length + 1}>
-                  <span className="skeleton-box skeleton-cluster-title" />
+                  <div className="cluster-group-header">
+                    <span className="skeleton-box skeleton-cluster-title" />
+                  </div>
                 </td>
               </tr>
               {[1, 2, 3, 4].map((rowIdx) => (
@@ -395,7 +397,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
           </table>
         </div>
       ) : visibleCourts.length === 0 ? (
-        <p className="muted">Chưa có sân nào trong cụm sân này.</p>
+        <p className="muted">Chưa có sân nào trong điểm sân này.</p>
       ) : (
         <div
           className={`table-scroll ${loading ? 'is-refreshing' : ''}`}
@@ -404,7 +406,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
           <table className="schedule-table">
             <thead>
               <tr>
-                <th className="sticky-col">Cụm sân / Sân &amp; Giá gốc</th>
+                <th className="sticky-col">Điểm sân / Sân &amp; Giá gốc</th>
                 {SLOT_HOURS.map((hour) => (
                   <th key={hour}>{String(hour).padStart(2, '0')}h</th>
                 ))}

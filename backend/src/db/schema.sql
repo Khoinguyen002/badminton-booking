@@ -1,4 +1,4 @@
--- Schema 5 bảng cho Hệ thống đặt lịch sân cầu lông theo điểm sân (cụm sân) & khung giờ
+-- Schema 5 bảng cho Hệ thống đặt lịch sân cầu lông theo điểm sân & khung giờ
 
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Bảng Điểm sân / Cụm sân (lưu tên điểm sân, địa chỉ vị trí, mô tả tiện ích)
+-- Bảng Điểm sân (lưu tên điểm sân, địa chỉ vị trí, mô tả tiện ích)
 CREATE TABLE IF NOT EXISTS court_clusters (
   id SERIAL PRIMARY KEY,
   name VARCHAR(120) NOT NULL UNIQUE,
@@ -22,14 +22,14 @@ CREATE TABLE IF NOT EXISTS court_clusters (
 INSERT INTO court_clusters (name, address, description)
 VALUES
   (
-    'Cụm Sân Phú Thọ',
+    'Điểm Sân Phú Thọ',
     '219 Lý Thường Kiệt, Phường 15, Quận 11, TP.HCM',
-    'Cụm sân tiêu chuẩn thi đấu, trần cao 11m, có bãi đỗ ô tô và căn-tin'
+    'Điểm sân tiêu chuẩn thi đấu, trần cao 11m, có bãi đỗ ô tô và căn-tin'
   ),
   (
-    'Cụm Sân Quận 7',
+    'Điểm Sân Quận 7',
     '79 Nguyễn Thị Thập, Phường Tân Phú, Quận 7, TP.HCM',
-    'Cụm sân thảm BWF cao cấp, hệ thống đèn LED chống chói và phòng chờ máy lạnh'
+    'Điểm sân thảm BWF cao cấp, hệ thống đèn LED chống chói và phòng chờ máy lạnh'
   )
 ON CONFLICT (name) DO NOTHING;
 
@@ -54,11 +54,17 @@ ALTER TABLE courts
 ALTER TABLE courts
   ADD COLUMN IF NOT EXISTS slot_prices JSONB NOT NULL DEFAULT '{}'::jsonb;
 
+-- Chuyển đổi tên gọi Cụm Sân sang Điểm Sân cho dữ liệu cũ nếu có
+UPDATE court_clusters
+SET name = REPLACE(name, 'Cụm Sân', 'Điểm Sân'),
+    description = REPLACE(description, 'Cụm sân', 'Điểm sân')
+WHERE name LIKE '%Cụm Sân%' OR description LIKE '%Cụm sân%';
+
 -- Đồng bộ dữ liệu cũ sang bảng court_clusters nếu cột cluster_id còn trống
 UPDATE courts
 SET cluster_id = CASE
-  WHEN id <= 2 THEN (SELECT id FROM court_clusters WHERE name = 'Cụm Sân Phú Thọ' LIMIT 1)
-  ELSE (SELECT id FROM court_clusters WHERE name = 'Cụm Sân Quận 7' LIMIT 1)
+  WHEN id <= 2 THEN (SELECT id FROM court_clusters WHERE name IN ('Điểm Sân Phú Thọ', 'Cụm Sân Phú Thọ') LIMIT 1)
+  ELSE (SELECT id FROM court_clusters WHERE name IN ('Điểm Sân Quận 7', 'Cụm Sân Quận 7') LIMIT 1)
 END
 WHERE cluster_id IS NULL;
 
@@ -112,7 +118,7 @@ SELECT
   seed.status
 FROM (VALUES
   (
-    'Cụm Sân Phú Thọ',
+    'Điểm Sân Phú Thọ',
     'Sân 1',
     'Khu A - Tầng trệt (Gần cổng chính)',
     80000,
@@ -120,7 +126,7 @@ FROM (VALUES
     'ACTIVE'
   ),
   (
-    'Cụm Sân Phú Thọ',
+    'Điểm Sân Phú Thọ',
     'Sân 2',
     'Khu A - Tầng trệt (Cạnh quầy nước)',
     80000,
@@ -128,7 +134,7 @@ FROM (VALUES
     'ACTIVE'
   ),
   (
-    'Cụm Sân Quận 7',
+    'Điểm Sân Quận 7',
     'Sân VIP 1',
     'Khu VIP B - Trong nhà (Thảm Yonex)',
     100000,
@@ -136,7 +142,7 @@ FROM (VALUES
     'ACTIVE'
   ),
   (
-    'Cụm Sân Quận 7',
+    'Điểm Sân Quận 7',
     'Sân VIP 2',
     'Khu VIP B - Dãy giữa (Gần phòng chờ)',
     100000,

@@ -27,7 +27,7 @@ export function CourtIcon({ size = 18, ...props }: IconProps) {
   );
 }
 
-// Cụm sân / Venue complex icon
+// Điểm sân / Venue complex icon
 export function ClusterIcon({ size = 18, ...props }: IconProps) {
   return (
     <svg

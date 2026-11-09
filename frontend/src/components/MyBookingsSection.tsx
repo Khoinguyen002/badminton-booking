@@ -89,7 +89,7 @@ export function MyBookingsSection() {
             <thead>
               <tr>
                 <th>Mã đơn</th>
-                <th>Cụm sân / Sân cầu lông</th>
+                <th>Điểm sân / Sân cầu lông</th>
                 <th>Ngày đặt</th>
                 <th>Khung giờ</th>
                 <th>Tổng thanh toán</th>
@@ -120,7 +120,7 @@ export function MyBookingsSection() {
             <thead>
               <tr>
                 <th>Mã đơn</th>
-                <th>Cụm sân / Sân cầu lông</th>
+                <th>Điểm sân / Sân cầu lông</th>
                 <th>Ngày đặt</th>
                 <th>Khung giờ</th>
                 <th>Tổng thanh toán</th>

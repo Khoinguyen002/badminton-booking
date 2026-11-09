@@ -17,7 +17,7 @@ export class CourtCluster {
     address: string;
     description?: string;
   }) {
-    const trimmedName = assertSafeString(props.name, 'Tên điểm sân / cụm sân').trim();
+    const trimmedName = assertSafeString(props.name, 'Tên điểm sân').trim();
     if (!trimmedName || trimmedName.length > 120) {
       throw new ValidationError('Tên điểm sân phải từ 1 đến 120 ký tự.');
     }

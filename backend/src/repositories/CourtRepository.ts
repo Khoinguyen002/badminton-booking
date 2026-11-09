@@ -176,7 +176,7 @@ export class CourtRepository extends BaseRepository {
       const cluster = clusterRes.rows[0];
       if (!cluster) {
         throw new NotFoundError(
-          `Không tìm thấy điểm sân / cụm sân #${draft.clusterId}.`,
+          `Không tìm thấy điểm sân #${draft.clusterId}.`,
         );
       }
 
@@ -226,7 +226,7 @@ export class CourtRepository extends BaseRepository {
       const cluster = clusterRes.rows[0];
       if (!cluster) {
         throw new NotFoundError(
-          `Không tìm thấy điểm sân / cụm sân #${draft.clusterId}.`,
+          `Không tìm thấy điểm sân #${draft.clusterId}.`,
         );
       }
 

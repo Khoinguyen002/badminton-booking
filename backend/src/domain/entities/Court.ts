@@ -42,7 +42,7 @@ export class Court {
   private readonly props: CourtProps;
 
   public constructor(props: CourtCreateProps) {
-    const validClusterId = parsePositiveInt(props.clusterId, 'Mã điểm sân / cụm sân');
+    const validClusterId = parsePositiveInt(props.clusterId, 'Mã điểm sân');
 
     const trimmedName = assertSafeString(props.name, 'Tên sân').trim();
     if (!trimmedName || trimmedName.length > 100) {
