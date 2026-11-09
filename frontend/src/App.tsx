@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   clearStoredToken,
   fetchCurrentUser,
-  fetchHealth,
   getStoredToken,
   UNAUTHORIZED_EVENT,
   UserDto,
@@ -17,14 +16,9 @@ type TabKey = 'schedule' | 'my-bookings' | 'admin' | 'auth';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('schedule');
-  const [apiStatus, setApiStatus] = useState<string>('Đang kiểm tra kết nối API...');
   const [user, setUser] = useState<UserDto | null>(null);
 
   useEffect(() => {
-    fetchHealth()
-      .then((res) => setApiStatus(`API sẵn sàng (${res.status})`))
-      .catch(() => setApiStatus('Chưa kết nối được Backend (chạy pnpm dev:backend)'));
-
     if (getStoredToken()) {
       fetchCurrentUser()
         .then((res) => setUser(res.user))
@@ -57,9 +51,9 @@ export function App() {
   return (
     <div className="layout">
       <header className="header">
-        <div>
-          <h1 className="app-title">Đặt lịch sân cầu lông</h1>
-          <span className="badge">{apiStatus}</span>
+        <div className="brand-group">
+          <span className="brand-subtitle">Badminton Court Club</span>
+          <h1 className="app-title">Hệ thống Đặt lịch Sân cầu lông</h1>
         </div>
 
         <div className="header-right">
@@ -69,7 +63,7 @@ export function App() {
               className={activeTab === 'schedule' ? 'active' : ''}
               onClick={() => setActiveTab('schedule')}
             >
-              Lịch sân
+              Lịch sân theo giờ
             </button>
 
             {user?.role === 'CUSTOMER' && (
@@ -78,7 +72,7 @@ export function App() {
                 className={activeTab === 'my-bookings' ? 'active' : ''}
                 onClick={() => setActiveTab('my-bookings')}
               >
-                Đơn của tôi
+                Đơn đặt sân của tôi
               </button>
             )}
 
@@ -88,7 +82,7 @@ export function App() {
                 className={activeTab === 'admin' ? 'active' : ''}
                 onClick={() => setActiveTab('admin')}
               >
-                Quản lý sân
+                Quản lý sân & Đơn đặt
               </button>
             )}
 
@@ -98,7 +92,7 @@ export function App() {
                 className={activeTab === 'auth' ? 'active' : ''}
                 onClick={() => setActiveTab('auth')}
               >
-                Đăng nhập
+                Đăng nhập / Đăng ký
               </button>
             )}
           </nav>
@@ -107,7 +101,7 @@ export function App() {
             <div className="user-bar">
               <span className="user-chip">
                 {user.fullName}{' '}
-                <small>({user.role === 'ADMIN' ? 'Quản lý' : 'Khách'})</small>
+                <small>{user.role === 'ADMIN' ? 'Quản lý sân' : 'Khách hàng'}</small>
               </span>
               <button type="button" className="btn-secondary" onClick={handleLogout}>
                 Đăng xuất

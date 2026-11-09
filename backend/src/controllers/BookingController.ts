@@ -27,6 +27,24 @@ export class BookingController {
     return c.json({ data: booking.toJSON() }, 201);
   };
 
+  public createBatchBookings = async (c: Context<AppEnv>) => {
+    const actor = c.get('user');
+    const body = await parseJsonBody<{
+      bookingDate?: unknown;
+      selections?: unknown;
+    }>(c);
+
+    const bookings = await this.bookingService.createBatchBookings(actor, {
+      bookingDate: body.bookingDate,
+      selections: body.selections,
+    });
+
+    return c.json(
+      { data: bookings.map((booking) => booking.toJSON()) },
+      201,
+    );
+  };
+
   public listBookings = async (c: Context<AppEnv>) => {
     const actor = c.get('user');
     const date = c.req.query('date');

@@ -46,6 +46,56 @@ export class BookingService {
     });
   }
 
+  public async createBatchBookings(
+    actor: User,
+    input: {
+      bookingDate: unknown;
+      selections: unknown;
+    },
+  ): Promise<Booking[]> {
+    actor.assertCanCreateBooking();
+
+    if (!Array.isArray(input.selections) || input.selections.length === 0) {
+      throw new ValidationError(
+        'Vui lòng chọn ít nhất 1 sân và 1 khung giờ để đặt.',
+      );
+    }
+
+    const now = new Date();
+    const seenCourts = new Set<number>();
+    const records = input.selections.map((rawItem) => {
+      if (!rawItem || typeof rawItem !== 'object') {
+        throw new ValidationError('Dữ liệu lựa chọn sân không hợp lệ.');
+      }
+      const item = rawItem as { courtId?: unknown; slotHours?: unknown };
+      const draft = new Booking({
+        id: 0,
+        userId: actor.id,
+        courtId: item.courtId as number,
+        bookingDate: input.bookingDate as string,
+        slotHours: item.slotHours as number[],
+        totalPrice: 0,
+        status: 'PENDING',
+      });
+      if (seenCourts.has(draft.courtId)) {
+        throw new ValidationError(
+          `Sân #${draft.courtId} bị lặp lại trong cùng yêu cầu đặt sân.`,
+        );
+      }
+      seenCourts.add(draft.courtId);
+      draft.assertStartInFuture(now);
+
+      return {
+        userId: actor.id,
+        courtId: draft.courtId,
+        bookingDate: draft.bookingDate,
+        slotHours: [...draft.slotHours],
+      };
+    });
+
+    return this.bookingRepository.createBatchWithSlots(records);
+  }
+
   public async listBookings(
     actor: User,
     rawDate?: string,

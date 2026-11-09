@@ -37,7 +37,7 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
       setStoredToken(result.token);
       onAuthSuccess(result.user);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Xác thực thất bại.');
+      setError(err instanceof Error ? err.message : 'Xác thực tài khoản thất bại.');
     } finally {
       setSubmitting(false);
     }
@@ -51,14 +51,14 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
           className={mode === 'login' ? 'active' : ''}
           onClick={() => switchMode('login')}
         >
-          Đăng nhập
+          Đăng nhập tài khoản
         </button>
         <button
           type="button"
           className={mode === 'register' ? 'active' : ''}
           onClick={() => switchMode('register')}
         >
-          Đăng ký Khách hàng
+          Đăng ký khách hàng mới
         </button>
       </div>
 
@@ -67,12 +67,12 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
       <form onSubmit={handleSubmit} className="form-stack">
         {mode === 'register' && (
           <label className="field">
-            <span>Họ và tên</span>
+            <span>Họ và tên khách hàng</span>
             <input
               type="text"
               required
               maxLength={100}
-              placeholder="Nguyễn Văn A"
+              placeholder="Ví dụ: Nguyễn Văn A"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
             />
@@ -80,12 +80,12 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
         )}
 
         <label className="field">
-          <span>Email</span>
+          <span>Địa chỉ Email</span>
           <input
             type="email"
             required
             maxLength={150}
-            placeholder="ban@example.com"
+            placeholder="khachhang@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -98,7 +98,7 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
             required
             minLength={mode === 'register' ? 6 : 1}
             maxLength={128}
-            placeholder="••••••"
+            placeholder="Nhập mật khẩu của bạn"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -108,13 +108,13 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
           {submitting
             ? 'Đang xử lý...'
             : mode === 'login'
-              ? 'Đăng nhập'
-              : 'Tạo tài khoản'}
+              ? 'Đăng nhập vào hệ thống'
+              : 'Hoàn tất đăng ký tài khoản'}
         </button>
       </form>
 
       <div className="hint-box">
-        <strong>Tài khoản Quản lý sân mặc định (demo):</strong>{' '}
+        <strong>Tài khoản Quản lý sân mẫu (dùng để kiểm thử):</strong>{' '}
         <code>admin@badminton.local</code> / <code>admin123</code>
       </div>
     </section>

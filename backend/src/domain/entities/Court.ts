@@ -1,35 +1,99 @@
-import { assertSafeString } from '../../utils/validation.js';
+import { assertSafeString, parsePositiveInt } from '../../utils/validation.js';
 import { ValidationError } from '../errors/DomainError.js';
 
 export type CourtStatus = 'ACTIVE' | 'MAINTENANCE';
+export type SlotPricesMap = Record<number, number>;
 
 export interface CourtProps {
   id: number;
+  clusterId: number;
+  clusterName: string;
+  clusterAddress: string;
+  clusterDescription: string;
   name: string;
+  locationDetail: string;
   pricePerHour: number;
+  slotPrices: SlotPricesMap;
+  status: CourtStatus;
+}
+
+export interface CourtCreateProps {
+  id: number;
+  clusterId: number;
+  clusterName?: string;
+  clusterAddress?: string;
+  clusterDescription?: string;
+  name: string;
+  locationDetail?: string;
+  pricePerHour?: number;
+  slotPrices?: Record<string | number, unknown> | null;
   status: CourtStatus;
 }
 
 export class Court {
+  public static readonly OPEN_HOUR = 6;
+  public static readonly LAST_SLOT_HOUR = 21;
+  public static readonly SLOT_HOURS: readonly number[] = Array.from(
+    { length: Court.LAST_SLOT_HOUR - Court.OPEN_HOUR + 1 },
+    (_, idx) => idx + Court.OPEN_HOUR,
+  );
   public static readonly MAX_PRICE_PER_HOUR = 100_000_000;
 
   private readonly props: CourtProps;
 
-  public constructor(props: CourtProps) {
+  public constructor(props: CourtCreateProps) {
+    const validClusterId = parsePositiveInt(props.clusterId, 'Mã điểm sân / cụm sân');
+
     const trimmedName = assertSafeString(props.name, 'Tên sân').trim();
     if (!trimmedName || trimmedName.length > 100) {
       throw new ValidationError('Tên sân phải từ 1 đến 100 ký tự.');
     }
-    if (
-      typeof props.pricePerHour !== 'number' ||
-      !Number.isInteger(props.pricePerHour) ||
-      props.pricePerHour <= 0 ||
-      props.pricePerHour > Court.MAX_PRICE_PER_HOUR
-    ) {
-      throw new ValidationError(
-        'Đơn giá thuê theo giờ phải là số nguyên dương (tối đa 100.000.000đ).',
-      );
+
+    const rawLocation =
+      typeof props.locationDetail === 'string' ? props.locationDetail.trim() : '';
+    if (rawLocation.length > 150) {
+      throw new ValidationError('Vị trí sân cụ thể tối đa 150 ký tự.');
     }
+
+    const fallbackPrice =
+      typeof props.pricePerHour === 'number' &&
+      Number.isInteger(props.pricePerHour) &&
+      props.pricePerHour > 0 &&
+      props.pricePerHour <= Court.MAX_PRICE_PER_HOUR
+        ? props.pricePerHour
+        : null;
+
+    const normalizedSlotPrices: SlotPricesMap = {};
+    const rawSlotPrices =
+      props.slotPrices && typeof props.slotPrices === 'object'
+        ? props.slotPrices
+        : {};
+
+    for (const hour of Court.SLOT_HOURS) {
+      const candidate =
+        rawSlotPrices[hour] !== undefined
+          ? Number(rawSlotPrices[hour])
+          : rawSlotPrices[String(hour)] !== undefined
+            ? Number(rawSlotPrices[String(hour)])
+            : fallbackPrice;
+
+      if (
+        typeof candidate !== 'number' ||
+        !Number.isInteger(candidate) ||
+        candidate <= 0 ||
+        candidate > Court.MAX_PRICE_PER_HOUR
+      ) {
+        throw new ValidationError(
+          `Đơn giá khung giờ ${String(hour).padStart(2, '0')}h phải là số nguyên dương (tối đa 100.000.000đ).`,
+        );
+      }
+
+      normalizedSlotPrices[hour] = candidate;
+    }
+
+    const minSlotPrice = Math.min(...Object.values(normalizedSlotPrices));
+    const resolvedBasePrice = fallbackPrice ?? minSlotPrice;
+
     if (props.status !== 'ACTIVE' && props.status !== 'MAINTENANCE') {
       throw new ValidationError(
         'Trạng thái sân chỉ nhận ACTIVE hoặc MAINTENANCE.',
@@ -37,8 +101,16 @@ export class Court {
     }
 
     this.props = {
-      ...props,
+      id: props.id,
+      clusterId: validClusterId,
+      clusterName: (props.clusterName ?? '').trim(),
+      clusterAddress: (props.clusterAddress ?? '').trim(),
+      clusterDescription: (props.clusterDescription ?? '').trim(),
       name: trimmedName,
+      locationDetail: rawLocation,
+      pricePerHour: resolvedBasePrice,
+      slotPrices: normalizedSlotPrices,
+      status: props.status,
     };
   }
 
@@ -46,12 +118,36 @@ export class Court {
     return this.props.id;
   }
 
+  public get clusterId(): number {
+    return this.props.clusterId;
+  }
+
+  public get clusterName(): string {
+    return this.props.clusterName;
+  }
+
+  public get clusterAddress(): string {
+    return this.props.clusterAddress;
+  }
+
+  public get clusterDescription(): string {
+    return this.props.clusterDescription;
+  }
+
   public get name(): string {
     return this.props.name;
   }
 
+  public get locationDetail(): string {
+    return this.props.locationDetail;
+  }
+
   public get pricePerHour(): number {
     return this.props.pricePerHour;
+  }
+
+  public get slotPrices(): Readonly<SlotPricesMap> {
+    return this.props.slotPrices;
   }
 
   public get status(): CourtStatus {
@@ -68,6 +164,25 @@ export class Court {
     }
   }
 
+  public getPriceForHour(hour: number): number {
+    const price = this.props.slotPrices[hour];
+    if (typeof price !== 'number' || price <= 0) {
+      throw new ValidationError(`Khung giờ ${hour}h không hợp lệ.`);
+    }
+    return price;
+  }
+
+  public calculateTotalForHours(slotHours: readonly number[]): number {
+    if (!Array.isArray(slotHours) || slotHours.length === 0) {
+      throw new ValidationError('Số lượng khung giờ đặt phải lớn hơn 0.');
+    }
+    let total = 0;
+    for (const hour of slotHours) {
+      total += this.getPriceForHour(hour);
+    }
+    return total;
+  }
+
   public calculateTotal(slotCount: number): number {
     if (!Number.isInteger(slotCount) || slotCount <= 0) {
       throw new ValidationError('Số lượng khung giờ đặt phải lớn hơn 0.');
@@ -76,6 +191,9 @@ export class Court {
   }
 
   public toJSON(): CourtProps {
-    return { ...this.props };
+    return {
+      ...this.props,
+      slotPrices: { ...this.props.slotPrices },
+    };
   }
 }

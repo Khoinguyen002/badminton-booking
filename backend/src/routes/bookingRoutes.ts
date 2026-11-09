@@ -10,6 +10,7 @@ export function createBookingRoutes(
   router.use('*', authMiddleware);
   router.get('/', bookingController.listBookings);
   router.post('/', bookingController.createBooking);
+  router.post('/batch', bookingController.createBatchBookings);
   router.patch('/:id/status', bookingController.changeStatus);
   return router;
 }

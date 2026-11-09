@@ -2,6 +2,9 @@ export type UserRole = 'CUSTOMER' | 'ADMIN';
 export type CourtStatus = 'ACTIVE' | 'MAINTENANCE';
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
 export type BookingAction = 'CONFIRM' | 'COMPLETE' | 'CANCEL';
+export type SlotPricesMap = Record<number, number>;
+
+export const SLOT_HOURS = Array.from({ length: 16 }, (_, idx) => idx + 6); // 6..21
 
 export interface UserDto {
   id: number;
@@ -10,10 +13,23 @@ export interface UserDto {
   role: UserRole;
 }
 
-export interface CourtDto {
+export interface CourtClusterDto {
   id: number;
   name: string;
+  address: string;
+  description: string;
+}
+
+export interface CourtDto {
+  id: number;
+  clusterId: number;
+  clusterName: string;
+  clusterAddress: string;
+  clusterDescription: string;
+  name: string;
+  locationDetail: string;
   pricePerHour: number;
+  slotPrices: SlotPricesMap;
   status: CourtStatus;
 }
 
@@ -32,10 +48,107 @@ export interface BookingDto {
 }
 
 export interface BookingListItemDto extends BookingDto {
+  clusterId: number;
+  clusterName: string;
+  clusterAddress: string;
   courtName: string;
+  locationDetail: string;
   customerName: string;
   customerEmail: string;
   createdAt: string;
+}
+
+export type PriceTrend = 'down' | 'up' | 'same';
+
+export function getCourtSlotPrice(
+  court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
+  hour: number,
+): number {
+  const raw =
+    court.slotPrices?.[hour] ??
+    (court.slotPrices as Record<string, number> | undefined)?.[String(hour)];
+  return typeof raw === 'number' && raw > 0 ? raw : court.pricePerHour;
+}
+
+export function getCourtMinPrice(
+  court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
+): number {
+  return Math.min(...SLOT_HOURS.map((hour) => getCourtSlotPrice(court, hour)));
+}
+
+export function getCourtReferencePrice(
+  court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
+): number {
+  const minPrice = getCourtMinPrice(court);
+  return typeof court.pricePerHour === 'number' && court.pricePerHour > 0
+    ? court.pricePerHour
+    : minPrice;
+}
+
+export function getSlotPriceTrend(
+  slotPrice: number,
+  referencePrice: number,
+): PriceTrend {
+  if (referencePrice <= 0 || slotPrice === referencePrice) return 'same';
+  return slotPrice < referencePrice ? 'down' : 'up';
+}
+
+export function getCourtAveragePrice(
+  court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
+): number {
+  let sum = 0;
+  for (const hour of SLOT_HOURS) {
+    sum += getCourtSlotPrice(court, hour);
+  }
+  return Math.round(sum / SLOT_HOURS.length);
+}
+
+export function getSlotPriceDeltaPct(slotPrice: number, avgPrice: number): number {
+  if (avgPrice <= 0) return 0;
+  return Math.round(((slotPrice - avgPrice) / avgPrice) * 100);
+}
+
+export function formatCompactVnd(amount: number): string {
+  const inThousands = amount / 1000;
+  if (Number.isInteger(inThousands)) {
+    return `${inThousands}k`;
+  }
+  return `${inThousands.toFixed(1).replace('.', ',')}k`;
+}
+
+export function buildTierSlotPrices(
+  morningPrice: number,
+  dayPrice: number,
+  eveningPrice: number,
+): SlotPricesMap {
+  const map: SlotPricesMap = {};
+  for (const hour of SLOT_HOURS) {
+    if (hour < 10) {
+      map[hour] = morningPrice;
+    } else if (hour < 17) {
+      map[hour] = dayPrice;
+    } else {
+      map[hour] = eveningPrice;
+    }
+  }
+  return map;
+}
+
+export function extractTierPrices(
+  slotPrices: SlotPricesMap | undefined,
+  fallbackPrice: number,
+): { morning: number; day: number; evening: number } {
+  const get = (h: number) => {
+    const val =
+      slotPrices?.[h] ??
+      (slotPrices as Record<string, number> | undefined)?.[String(h)];
+    return typeof val === 'number' && val > 0 ? val : fallbackPrice;
+  };
+  return {
+    morning: get(6),
+    day: get(10),
+    evening: get(17),
+  };
 }
 
 const TOKEN_STORAGE_KEY = 'badminton_auth_token';
@@ -148,6 +261,35 @@ export function fetchCurrentUser(): Promise<{ user: UserDto }> {
   return apiRequest('/api/auth/me');
 }
 
+export function fetchClusters(): Promise<CourtClusterDto[]> {
+  return apiRequest('/api/courts/clusters');
+}
+
+export function createCluster(input: {
+  name: string;
+  address: string;
+  description?: string;
+}): Promise<CourtClusterDto> {
+  return apiRequest('/api/courts/clusters', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateCluster(
+  id: number,
+  input: {
+    name: string;
+    address: string;
+    description?: string;
+  },
+): Promise<CourtClusterDto> {
+  return apiRequest(`/api/courts/clusters/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+}
+
 export function fetchCourts(): Promise<CourtDto[]> {
   return apiRequest('/api/courts');
 }
@@ -157,8 +299,11 @@ export function fetchAvailability(date: string): Promise<CourtAvailabilityDto[]>
 }
 
 export function createCourt(input: {
+  clusterId: number;
   name: string;
-  pricePerHour: number;
+  locationDetail?: string;
+  pricePerHour?: number;
+  slotPrices: SlotPricesMap;
   status: CourtStatus;
 }): Promise<CourtDto> {
   return apiRequest('/api/courts', {
@@ -169,7 +314,14 @@ export function createCourt(input: {
 
 export function updateCourt(
   id: number,
-  input: { name: string; pricePerHour: number; status: CourtStatus },
+  input: {
+    clusterId: number;
+    name: string;
+    locationDetail?: string;
+    pricePerHour?: number;
+    slotPrices: SlotPricesMap;
+    status: CourtStatus;
+  },
 ): Promise<CourtDto> {
   return apiRequest(`/api/courts/${id}`, {
     method: 'PUT',
@@ -183,6 +335,16 @@ export function createBooking(input: {
   slotHours: number[];
 }): Promise<BookingDto> {
   return apiRequest('/api/bookings', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function createBatchBookings(input: {
+  bookingDate: string;
+  selections: { courtId: number; slotHours: number[] }[];
+}): Promise<BookingDto[]> {
+  return apiRequest('/api/bookings/batch', {
     method: 'POST',
     body: JSON.stringify(input),
   });

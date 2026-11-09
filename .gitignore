@@ -6,3 +6,5 @@ dist/
 .DS_Store
 *.log
 postgres_data/
+.agents/.runtime/
+.agents/jobs/

@@ -1,4 +1,5 @@
 import { Court, CourtProps, CourtStatus } from '../domain/entities/Court.js';
+import { CourtCluster } from '../domain/entities/CourtCluster.js';
 import { User } from '../domain/entities/User.js';
 import { NotFoundError } from '../domain/errors/DomainError.js';
 import { CourtRepository } from '../repositories/CourtRepository.js';
@@ -13,6 +14,39 @@ export class CourtService {
 
   public constructor(courtRepository: CourtRepository) {
     this.courtRepository = courtRepository;
+  }
+
+  public async listClusters(): Promise<CourtCluster[]> {
+    return this.courtRepository.findAllClusters();
+  }
+
+  public async createCluster(
+    actor: User,
+    input: { name: unknown; address: unknown; description?: unknown },
+  ): Promise<CourtCluster> {
+    actor.assertCanManageCourts();
+    const draft = new CourtCluster({
+      id: 0,
+      name: input.name as string,
+      address: input.address as string,
+      description: input.description as string | undefined,
+    });
+    return this.courtRepository.createCluster(draft);
+  }
+
+  public async updateCluster(
+    actor: User,
+    id: number,
+    input: { name: unknown; address: unknown; description?: unknown },
+  ): Promise<CourtCluster> {
+    actor.assertCanManageCourts();
+    const draft = new CourtCluster({
+      id,
+      name: input.name as string,
+      address: input.address as string,
+      description: input.description as string | undefined,
+    });
+    return this.courtRepository.updateCluster(draft);
   }
 
   public async listCourts(): Promise<Court[]> {
@@ -34,13 +68,24 @@ export class CourtService {
 
   public async createCourt(
     actor: User,
-    input: { name: unknown; pricePerHour: unknown; status?: unknown },
+    input: {
+      clusterId: unknown;
+      name: unknown;
+      locationDetail?: unknown;
+      pricePerHour?: unknown;
+      slotPrices?: unknown;
+      status?: unknown;
+    },
   ): Promise<Court> {
     actor.assertCanManageCourts();
     const draft = new Court({
       id: 0,
+      clusterId: Number(input.clusterId),
       name: input.name as string,
-      pricePerHour: input.pricePerHour as number,
+      locationDetail: input.locationDetail as string | undefined,
+      pricePerHour:
+        input.pricePerHour !== undefined ? Number(input.pricePerHour) : undefined,
+      slotPrices: (input.slotPrices ?? null) as Record<string, unknown> | null,
       status: (input.status ?? 'ACTIVE') as CourtStatus,
     });
     return this.courtRepository.create(draft);
@@ -49,13 +94,24 @@ export class CourtService {
   public async updateCourt(
     actor: User,
     id: number,
-    input: { name: unknown; pricePerHour: unknown; status: unknown },
+    input: {
+      clusterId: unknown;
+      name: unknown;
+      locationDetail?: unknown;
+      pricePerHour?: unknown;
+      slotPrices?: unknown;
+      status: unknown;
+    },
   ): Promise<Court> {
     actor.assertCanManageCourts();
     const draft = new Court({
       id,
+      clusterId: Number(input.clusterId),
       name: input.name as string,
-      pricePerHour: input.pricePerHour as number,
+      locationDetail: input.locationDetail as string | undefined,
+      pricePerHour:
+        input.pricePerHour !== undefined ? Number(input.pricePerHour) : undefined,
+      slotPrices: (input.slotPrices ?? null) as Record<string, unknown> | null,
       status: input.status as CourtStatus,
     });
     return this.courtRepository.update(draft);

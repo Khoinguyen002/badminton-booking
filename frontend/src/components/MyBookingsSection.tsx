@@ -38,7 +38,7 @@ export function MyBookingsSection() {
       const data = await fetchBookings();
       setBookings(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không tải được danh sách đơn.');
+      setError(err instanceof Error ? err.message : 'Không tải được danh sách đơn đặt sân.');
     } finally {
       setLoading(false);
     }
@@ -55,7 +55,7 @@ export function MyBookingsSection() {
       await updateBookingStatus(bookingId, 'CANCEL');
       await loadMyBookings();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể hủy đơn.');
+      setError(err instanceof Error ? err.message : 'Không thể hủy đơn đặt sân.');
     } finally {
       setBusyId(null);
     }
@@ -67,7 +67,7 @@ export function MyBookingsSection() {
         <div>
           <h2 className="section-title">Đơn đặt sân của tôi</h2>
           <p className="muted">
-            Bạn có thể chủ động hủy các đơn Chờ xác nhận / Đã xác nhận trước giờ bắt đầu chơi.
+            Khách hàng có thể chủ động hủy các đơn ở trạng thái Chờ xác nhận hoặc Đã xác nhận trước giờ bắt đầu chơi.
           </p>
         </div>
         <button
@@ -76,26 +76,53 @@ export function MyBookingsSection() {
           disabled={loading}
           onClick={() => void loadMyBookings()}
         >
-          Làm mới
+          Làm mới danh sách
         </button>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
 
-      {loading ? (
-        <p className="muted">Đang tải lịch sử đặt sân...</p>
-      ) : bookings.length === 0 ? (
-        <p className="muted">Bạn chưa có đơn đặt sân nào.</p>
-      ) : (
-        <div className="table-scroll">
+      {loading && bookings.length === 0 ? (
+        <div className="table-scroll" aria-busy="true">
           <table className="data-table">
             <thead>
               <tr>
                 <th>Mã đơn</th>
-                <th>Sân</th>
-                <th>Ngày chơi</th>
+                <th>Cụm sân / Sân cầu lông</th>
+                <th>Ngày đặt</th>
                 <th>Khung giờ</th>
-                <th>Tổng tiền</th>
+                <th>Tổng thanh toán</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[1, 2, 3].map((rowIdx) => (
+                <tr key={rowIdx}>
+                  <td><span className="skeleton-box skeleton-cell-sm" /></td>
+                  <td><span className="skeleton-box skeleton-cell-lg" /></td>
+                  <td><span className="skeleton-box skeleton-cell-md" /></td>
+                  <td><span className="skeleton-box skeleton-cell-md" /></td>
+                  <td><span className="skeleton-box skeleton-cell-md" /></td>
+                  <td><span className="skeleton-box skeleton-cell-sm" /></td>
+                  <td><span className="skeleton-box skeleton-cell-sm" /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : bookings.length === 0 ? (
+        <p className="muted">Bạn chưa có đơn đặt sân nào.</p>
+      ) : (
+        <div className={`table-scroll ${loading ? 'is-refreshing' : ''}`} aria-busy={loading}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Cụm sân / Sân cầu lông</th>
+                <th>Ngày đặt</th>
+                <th>Khung giờ</th>
+                <th>Tổng thanh toán</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
               </tr>
@@ -103,11 +130,22 @@ export function MyBookingsSection() {
             <tbody>
               {bookings.map((b) => (
                 <tr key={b.id}>
-                  <td>#{b.id}</td>
-                  <td><strong>{b.courtName}</strong></td>
+                  <td><strong>#{b.id}</strong></td>
+                  <td>
+                    <div>
+                      <span className="cluster-badge">{b.clusterName}</span>{' '}
+                      <strong>{b.courtName}</strong>
+                    </div>
+                    {(b.locationDetail || b.clusterAddress) && (
+                      <div className="court-meta">
+                        {b.locationDetail ? `${b.locationDetail} • ` : ''}
+                        {b.clusterAddress}
+                      </div>
+                    )}
+                  </td>
                   <td>{b.bookingDate}</td>
                   <td>{formatSlotHours(b.slotHours)}</td>
-                  <td>{b.totalPrice.toLocaleString('vi-VN')}đ</td>
+                  <td><strong>{b.totalPrice.toLocaleString('vi-VN')} VNĐ</strong></td>
                   <td>
                     <span className={`status-pill status-${b.status.toLowerCase()}`}>
                       {STATUS_LABELS[b.status]}
@@ -121,10 +159,10 @@ export function MyBookingsSection() {
                         disabled={busyId === b.id}
                         onClick={() => void handleCancel(b.id)}
                       >
-                        {busyId === b.id ? 'Đang hủy...' : 'Hủy đơn'}
+                        {busyId === b.id ? 'Đang hủy đơn...' : 'Hủy đơn đặt'}
                       </button>
                     ) : (
-                      <span className="muted">—</span>
+                      <span className="muted">Không khả dụng</span>
                     )}
                   </td>
                 </tr>

@@ -10,6 +10,44 @@ export class CourtController {
     this.courtService = courtService;
   }
 
+  public listClusters = async (c: Context) => {
+    const clusters = await this.courtService.listClusters();
+    return c.json({
+      data: clusters.map((cluster) => cluster.toJSON()),
+    });
+  };
+
+  public createCluster = async (c: Context<AppEnv>) => {
+    const actor = c.get('user');
+    const body = await parseJsonBody<{
+      name?: unknown;
+      address?: unknown;
+      description?: unknown;
+    }>(c);
+    const cluster = await this.courtService.createCluster(actor, {
+      name: body.name,
+      address: body.address,
+      description: body.description,
+    });
+    return c.json({ data: cluster.toJSON() }, 201);
+  };
+
+  public updateCluster = async (c: Context<AppEnv>) => {
+    const actor = c.get('user');
+    const id = parsePositiveInt(c.req.param('id'), 'Mã điểm sân');
+    const body = await parseJsonBody<{
+      name?: unknown;
+      address?: unknown;
+      description?: unknown;
+    }>(c);
+    const cluster = await this.courtService.updateCluster(actor, id, {
+      name: body.name,
+      address: body.address,
+      description: body.description,
+    });
+    return c.json({ data: cluster.toJSON() });
+  };
+
   public listCourts = async (c: Context) => {
     const courts = await this.courtService.listCourts();
     return c.json({
@@ -26,13 +64,19 @@ export class CourtController {
   public createCourt = async (c: Context<AppEnv>) => {
     const actor = c.get('user');
     const body = await parseJsonBody<{
+      clusterId?: unknown;
       name?: unknown;
+      locationDetail?: unknown;
       pricePerHour?: unknown;
+      slotPrices?: unknown;
       status?: unknown;
     }>(c);
     const court = await this.courtService.createCourt(actor, {
+      clusterId: body.clusterId,
       name: body.name,
+      locationDetail: body.locationDetail,
       pricePerHour: body.pricePerHour,
+      slotPrices: body.slotPrices,
       status: body.status,
     });
     return c.json({ data: court.toJSON() }, 201);
@@ -42,13 +86,19 @@ export class CourtController {
     const actor = c.get('user');
     const id = parsePositiveInt(c.req.param('id'), 'Mã sân');
     const body = await parseJsonBody<{
+      clusterId?: unknown;
       name?: unknown;
+      locationDetail?: unknown;
       pricePerHour?: unknown;
+      slotPrices?: unknown;
       status?: unknown;
     }>(c);
     const court = await this.courtService.updateCourt(actor, id, {
+      clusterId: body.clusterId,
       name: body.name,
+      locationDetail: body.locationDetail,
       pricePerHour: body.pricePerHour,
+      slotPrices: body.slotPrices,
       status: body.status,
     });
     return c.json({ data: court.toJSON() });
