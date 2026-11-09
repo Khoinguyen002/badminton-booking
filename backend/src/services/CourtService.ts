@@ -49,6 +49,11 @@ export class CourtService {
     return this.courtRepository.updateCluster(draft);
   }
 
+  public async deleteCluster(actor: User, id: number): Promise<void> {
+    actor.assertCanManageCourts();
+    await this.courtRepository.deleteCluster(id);
+  }
+
   public async listCourts(): Promise<Court[]> {
     return this.courtRepository.findAll();
   }

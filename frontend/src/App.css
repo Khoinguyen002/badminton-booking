@@ -1098,6 +1098,337 @@ button:disabled {
   animation: fadeIn 0.15s ease;
 }
 
+/* Venue Management Panel inside Admin Courts Tab */
+.venue-mgmt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbf9 100%);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 4px 16px -4px rgba(6, 53, 36, 0.06);
+}
+
+.venue-mgmt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.venue-mgmt-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.venue-mgmt-header-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--court-900);
+}
+
+.venue-mgmt-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.venue-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.venue-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 11px;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.venue-card:hover {
+  border-color: rgba(14, 90, 63, 0.35);
+  box-shadow: 0 4px 14px rgba(6, 53, 36, 0.08);
+}
+
+.venue-card.is-active-filter {
+  border-color: var(--court-700);
+  background: #fbfdfc;
+  box-shadow: 0 0 0 1px var(--court-700);
+}
+
+.venue-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.venue-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.venue-card-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--court-900);
+}
+
+.venue-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.venue-card-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--court-800);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.venue-card-desc {
+  color: var(--text-muted);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.venue-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  margin-top: 2px;
+}
+
+.btn-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-body);
+  transition: all 0.15s ease;
+}
+
+.btn-card-action:hover {
+  background: var(--court-50);
+  color: var(--court-900);
+  border-color: var(--court-600);
+}
+
+.btn-card-action.btn-action-primary {
+  background: var(--court-100);
+  color: var(--court-900);
+  border-color: #a7d7c5;
+}
+
+.btn-card-action.btn-action-primary:hover {
+  background: var(--court-800);
+  color: #ffffff;
+  border-color: var(--court-800);
+}
+
+.btn-card-action.btn-action-danger {
+  color: #991b1b;
+  border-color: #fecaca;
+  background: #fff5f5;
+}
+
+.btn-card-action.btn-action-danger:hover {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border-color: #f87171;
+}
+
+/* Modal Dialog Styles */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(6, 53, 36, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: modalFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(14, 90, 63, 0.18);
+  box-shadow: 0 20px 48px -10px rgba(6, 53, 36, 0.38), 0 8px 20px -6px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPopIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(180deg, #fbfdfc 0%, #f4f8f6 100%);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.modal-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-header-title h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--court-900);
+}
+
+.btn-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-modal-close:hover {
+  background: var(--court-100);
+  color: var(--court-900);
+}
+
+.modal-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-soft);
+  background: #fafcfb;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+/* Detail Modal Specific Components */
+.modal-detail-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--court-50);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+}
+
+.modal-detail-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.modal-detail-row strong {
+  color: var(--court-900);
+  min-width: 110px;
+  flex-shrink: 0;
+}
+
+.modal-courts-list-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.modal-courts-list-title h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--court-900);
+}
+
+.modal-courts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.modal-courts-table th {
+  background: var(--court-100);
+  color: var(--court-900);
+  font-weight: 700;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.modal-courts-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: middle;
+}
+
+.modal-courts-table tr:last-child td {
+  border-bottom: none;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(2px); }
   to { opacity: 1; transform: translateY(0); }

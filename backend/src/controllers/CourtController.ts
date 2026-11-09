@@ -48,6 +48,13 @@ export class CourtController {
     return c.json({ data: cluster.toJSON() });
   };
 
+  public deleteCluster = async (c: Context<AppEnv>) => {
+    const actor = c.get('user');
+    const id = Number(c.req.param('id'));
+    await this.courtService.deleteCluster(actor, id);
+    return c.json({ data: { message: 'Xóa điểm sân thành công.' } });
+  };
+
   public listCourts = async (c: Context) => {
     const courts = await this.courtService.listCourts();
     return c.json({

@@ -290,6 +290,12 @@ export function updateCluster(
   });
 }
 
+export function deleteCluster(id: number): Promise<{ message: string }> {
+  return apiRequest(`/api/courts/clusters/${id}`, {
+    method: 'DELETE',
+  });
+}
+
 export function fetchCourts(): Promise<CourtDto[]> {
   return apiRequest('/api/courts');
 }

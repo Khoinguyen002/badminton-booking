@@ -8,6 +8,7 @@ import {
   CourtStatus,
   createCluster,
   createCourt,
+  deleteCluster,
   fetchBookings,
   fetchClusters,
   fetchCourts,
@@ -25,9 +26,14 @@ import { DatePicker } from './DatePicker';
 import {
   BookingIcon,
   ChevronRightIcon,
+  CloseIcon,
   ClusterIcon,
   CourtIcon,
+  EditIcon,
+  InfoIcon,
   MapPinIcon,
+  PlusIcon,
+  TrashIcon,
   TrendDownIcon,
   TrendUpIcon,
   ZapIcon,
@@ -76,6 +82,11 @@ export function AdminSection() {
   const [newClusterAddress, setNewClusterAddress] = useState('');
   const [newClusterDesc, setNewClusterDesc] = useState('');
   const [editingCluster, setEditingCluster] = useState<CourtClusterDto | null>(null);
+
+  // Modal states cho Điểm sân (Detail / Add / Edit)
+  const [viewingCluster, setViewingCluster] = useState<CourtClusterDto | null>(null);
+  const [isAddingClusterModal, setIsAddingClusterModal] = useState(false);
+  const [editingClusterModal, setEditingClusterModal] = useState<CourtClusterDto | null>(null);
 
   // Form tạo Sân con mới (Auto-show 16 khung giờ)
   const [newClusterId, setNewClusterId] = useState<number>(1);
@@ -188,6 +199,109 @@ export function AdminSection() {
       setFeedback({
         type: 'success',
         text: `Đã cập nhật thông tin điểm sân "${editingCluster.name}".`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Cập nhật điểm sân thất bại.',
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleDeleteCluster = async (cluster: CourtClusterDto) => {
+    const courtCount = courts.filter((c) => c.clusterId === cluster.id).length;
+    if (courtCount > 0) {
+      alert(
+        `Không thể xóa điểm sân "${cluster.name}" vì vẫn còn ${courtCount} sân con trực thuộc. Vui lòng chuyển hoặc xóa các sân con trước khi xóa điểm sân.`,
+      );
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Bạn có chắc chắn muốn xóa điểm sân "${cluster.name}" (#${cluster.id}) không? Thao tác này không thể hoàn tác.`,
+    );
+    if (!confirmed) return;
+
+    setBusyKey(`delete-cluster-${cluster.id}`);
+    setFeedback(null);
+    try {
+      await deleteCluster(cluster.id);
+      if (filterClusterId === cluster.id) {
+        setFilterClusterId('ALL');
+      }
+      if (viewingCluster?.id === cluster.id) {
+        setViewingCluster(null);
+      }
+      if (editingClusterModal?.id === cluster.id) {
+        setEditingClusterModal(null);
+      }
+      await loadData(filterDate);
+      setFeedback({
+        type: 'success',
+        text: `Đã xóa điểm sân "${cluster.name}".`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Xóa điểm sân thất bại.',
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleCreateClusterFromModal = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusyKey('create-cluster');
+    setFeedback(null);
+    try {
+      const created = await createCluster({
+        name: newClusterTitle,
+        address: newClusterAddress,
+        description: newClusterDesc,
+      });
+      setNewClusterTitle('');
+      setNewClusterAddress('');
+      setNewClusterDesc('');
+      setNewClusterId(created.id);
+      setIsAddingClusterModal(false);
+      await loadData(filterDate);
+      setFeedback({
+        type: 'success',
+        text: `Đã thêm điểm sân "${created.name}" (${created.address}).`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'Thêm điểm sân thất bại.',
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const handleUpdateClusterFromModal = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingClusterModal) return;
+    setBusyKey(`cluster-${editingClusterModal.id}`);
+    setFeedback(null);
+    try {
+      await updateCluster(editingClusterModal.id, {
+        name: editingClusterModal.name,
+        address: editingClusterModal.address,
+        description: editingClusterModal.description,
+      });
+      const updated = { ...editingClusterModal };
+      setEditingClusterModal(null);
+      if (viewingCluster?.id === updated.id) {
+        setViewingCluster(updated);
+      }
+      await loadData(filterDate);
+      setFeedback({
+        type: 'success',
+        text: `Đã cập nhật thông tin điểm sân "${updated.name}".`,
       });
     } catch (err) {
       setFeedback({
@@ -418,6 +532,97 @@ export function AdminSection() {
       {/* ===================== TAB 1: QUẢN LÝ SÂN CON & GIÁ KHUNG GIỜ ===================== */}
       {activeAdminTab === 'courts' && (
         <div className="admin-tab-pane">
+          {/* ===================== PHẦN QUẢN LÝ ĐIỂM SÂN (CƠ SỞ HOẠT ĐỘNG) ===================== */}
+          <div className="venue-mgmt-section">
+            <div className="venue-mgmt-header">
+              <div>
+                <div className="venue-mgmt-header-title">
+                  <ClusterIcon size={20} />
+                  <h3>Quản lý Điểm sân ({clusters.length})</h3>
+                </div>
+                <p className="venue-mgmt-desc">
+                  Thêm, xóa, sửa các cơ sở hoạt động và mở chi tiết danh sách sân con trực thuộc dưới dạng modal.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn-primary btn-icon-label"
+                onClick={() => {
+                  setNewClusterTitle('');
+                  setNewClusterAddress('');
+                  setNewClusterDesc('');
+                  setIsAddingClusterModal(true);
+                }}
+              >
+                <PlusIcon size={16} />
+                <span>Thêm điểm sân</span>
+              </button>
+            </div>
+
+            <div className="venue-cards-grid">
+              {clusters.map((cluster) => {
+                const count = courts.filter((c) => c.clusterId === cluster.id).length;
+                const isSelectedFilter = filterClusterId === cluster.id;
+                return (
+                  <div
+                    key={cluster.id}
+                    className={`venue-card ${isSelectedFilter ? 'is-active-filter' : ''}`}
+                  >
+                    <div className="venue-card-header">
+                      <div className="venue-card-title-group">
+                        <strong className="venue-card-name">{cluster.name}</strong>
+                        <span className="cluster-badge">{count} sân con</span>
+                      </div>
+                    </div>
+
+                    <div className="venue-card-body">
+                      <div className="venue-card-address">
+                        <MapPinIcon size={14} className="meta-pin-icon" />
+                        <span>{cluster.address}</span>
+                      </div>
+                      {cluster.description && (
+                        <div className="venue-card-desc">
+                          {cluster.description}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="venue-card-actions">
+                      <button
+                        type="button"
+                        className="btn-card-action btn-action-primary"
+                        onClick={() => setViewingCluster(cluster)}
+                        title="Mở chi tiết điểm sân dưới dạng modal"
+                      >
+                        <InfoIcon size={13} />
+                        <span>Chi tiết</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-card-action"
+                        onClick={() => setEditingClusterModal(cluster)}
+                        title="Chỉnh sửa thông tin điểm sân"
+                      >
+                        <EditIcon size={13} />
+                        <span>Sửa</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-card-action btn-action-danger"
+                        disabled={busyKey === `delete-cluster-${cluster.id}`}
+                        onClick={() => void handleDeleteCluster(cluster)}
+                        title="Xóa điểm sân"
+                      >
+                        <TrashIcon size={13} />
+                        <span>Xóa</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div>
             <h2 className="section-title">Quản lý Sân con &amp; Giá theo từng khung giờ</h2>
             <p className="muted">
@@ -999,6 +1204,15 @@ export function AdminSection() {
                               <button
                                 type="button"
                                 className="btn-secondary"
+                                onClick={() => setViewingCluster(cluster)}
+                                title="Mở xem chi tiết điểm sân dưới dạng modal"
+                              >
+                                <InfoIcon size={13} />
+                                <span>Chi tiết</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-secondary"
                                 onClick={() => setEditingCluster(cluster)}
                               >
                                 Sửa điểm sân
@@ -1014,6 +1228,16 @@ export function AdminSection() {
                               >
                                 <span>Quản lý {courtCount} sân con</span>
                                 <ChevronRightIcon size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-danger"
+                                disabled={busyKey === `delete-cluster-${cluster.id}`}
+                                onClick={() => void handleDeleteCluster(cluster)}
+                                title="Xóa điểm sân"
+                              >
+                                <TrashIcon size={13} />
+                                <span>Xóa</span>
                               </button>
                             </>
                           )}
@@ -1187,6 +1411,329 @@ export function AdminSection() {
                 </table>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* ===================== MODAL 1: CHI TIẾT ĐIỂM SÂN ===================== */}
+      {viewingCluster && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setViewingCluster(null);
+          }}
+        >
+          <div
+            className="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-cluster-detail-title"
+          >
+            <div className="modal-header">
+              <div className="modal-header-title">
+                <ClusterIcon size={20} />
+                <h3 id="modal-cluster-detail-title">Chi tiết: {viewingCluster.name}</h3>
+                <span className="cluster-badge">
+                  {courts.filter((c) => c.clusterId === viewingCluster.id).length} sân trực thuộc
+                </span>
+              </div>
+              <button
+                type="button"
+                className="btn-modal-close"
+                onClick={() => setViewingCluster(null)}
+                aria-label="Đóng modal"
+              >
+                <CloseIcon size={16} />
+              </button>
+            </div>
+
+            <div className="modal-body">
+              <div className="modal-detail-info-card">
+                <div className="modal-detail-row">
+                  <strong>Mã điểm sân:</strong>
+                  <span>#{viewingCluster.id}</span>
+                </div>
+                <div className="modal-detail-row">
+                  <strong>Địa chỉ vị trí:</strong>
+                  <span>
+                    <MapPinIcon size={13} className="meta-pin-icon" /> {viewingCluster.address}
+                  </span>
+                </div>
+                <div className="modal-detail-row">
+                  <strong>Mô tả tiện ích:</strong>
+                  <span>{viewingCluster.description || 'Chưa có thông tin tiện ích bổ sung.'}</span>
+                </div>
+              </div>
+
+              <div>
+                <div className="modal-courts-list-title">
+                  <h4>Danh sách sân cầu lông trực thuộc</h4>
+                  <span className="muted">
+                    {courts.filter((c) => c.clusterId === viewingCluster.id).length} sân
+                  </span>
+                </div>
+
+                {courts.filter((c) => c.clusterId === viewingCluster.id).length === 0 ? (
+                  <p className="muted" style={{ margin: '12px 0' }}>
+                    Chưa có sân con nào được tạo trong điểm sân này.
+                  </p>
+                ) : (
+                  <div className="table-scroll" style={{ marginTop: '8px' }}>
+                    <table className="modal-courts-table">
+                      <thead>
+                        <tr>
+                          <th>Tên sân</th>
+                          <th>Vị trí</th>
+                          <th>Mốc giá gốc</th>
+                          <th>Trạng thái</th>
+                          <th>Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {courts
+                          .filter((c) => c.clusterId === viewingCluster.id)
+                          .map((court) => (
+                            <tr key={court.id}>
+                              <td><strong>{court.name}</strong></td>
+                              <td><span className="muted">{court.locationDetail || '—'}</span></td>
+                              <td><strong>{court.pricePerHour.toLocaleString('vi-VN')}đ/h</strong></td>
+                              <td>
+                                <span className={`status-pill ${court.status === 'ACTIVE' ? 'status-confirmed' : 'status-cancelled'}`}>
+                                  {court.status === 'ACTIVE' ? 'Hoạt động' : 'Bảo trì'}
+                                </span>
+                              </td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="btn-card-action"
+                                  onClick={() => {
+                                    setViewingCluster(null);
+                                    setActiveAdminTab('courts');
+                                    startEditCourt(court);
+                                  }}
+                                  title="Chỉnh sửa sân này"
+                                >
+                                  <EditIcon size={12} />
+                                  <span>Sửa sân</span>
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn-card-action"
+                onClick={() => {
+                  const toEdit = viewingCluster;
+                  setViewingCluster(null);
+                  setEditingClusterModal(toEdit);
+                }}
+              >
+                <EditIcon size={14} />
+                <span>Sửa thông tin</span>
+              </button>
+              <button
+                type="button"
+                className="btn-card-action btn-action-danger"
+                onClick={() => void handleDeleteCluster(viewingCluster)}
+              >
+                <TrashIcon size={14} />
+                <span>Xóa điểm sân</span>
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setViewingCluster(null)}
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== MODAL 2: THÊM ĐIỂM SÂN MỚI ===================== */}
+      {isAddingClusterModal && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAddingClusterModal(false);
+          }}
+        >
+          <div
+            className="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-create-cluster-title"
+          >
+            <form onSubmit={handleCreateClusterFromModal}>
+              <div className="modal-header">
+                <div className="modal-header-title">
+                  <PlusIcon size={20} />
+                  <h3 id="modal-create-cluster-title">Thêm Điểm sân mới</h3>
+                </div>
+                <button
+                  type="button"
+                  className="btn-modal-close"
+                  onClick={() => setIsAddingClusterModal(false)}
+                  aria-label="Đóng modal"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
+
+              <div className="modal-body">
+                <label className="field">
+                  <span>Tên điểm sân</span>
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    placeholder="Ví dụ: Điểm Sân Bình Thạnh"
+                    value={newClusterTitle}
+                    onChange={(e) => setNewClusterTitle(e.target.value)}
+                  />
+                </label>
+                <label className="field">
+                  <span>Địa chỉ vị trí điểm sân</span>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: 120 Điện Biên Phủ, Phường 25, Quận Bình Thạnh, TP.HCM"
+                    value={newClusterAddress}
+                    onChange={(e) => setNewClusterAddress(e.target.value)}
+                  />
+                </label>
+                <label className="field">
+                  <span>Mô tả tiện ích / Ghi chú cơ sở</span>
+                  <input
+                    type="text"
+                    placeholder="Ví dụ: 6 sân thảm BWF cao cấp, có bãi đậu ô tô và máy lạnh"
+                    value={newClusterDesc}
+                    onChange={(e) => setNewClusterDesc(e.target.value)}
+                  />
+                </label>
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setIsAddingClusterModal(false)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={busyKey === 'create-cluster'}
+                >
+                  {busyKey === 'create-cluster' ? 'Đang thêm...' : 'Thêm điểm sân'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== MODAL 3: SỬA ĐIỂM SÂN ===================== */}
+      {editingClusterModal && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingClusterModal(null);
+          }}
+        >
+          <div
+            className="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-edit-cluster-title"
+          >
+            <form onSubmit={handleUpdateClusterFromModal}>
+              <div className="modal-header">
+                <div className="modal-header-title">
+                  <EditIcon size={20} />
+                  <h3 id="modal-edit-cluster-title">Chỉnh sửa: {editingClusterModal.name}</h3>
+                </div>
+                <button
+                  type="button"
+                  className="btn-modal-close"
+                  onClick={() => setEditingClusterModal(null)}
+                  aria-label="Đóng modal"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
+
+              <div className="modal-body">
+                <label className="field">
+                  <span>Tên điểm sân</span>
+                  <input
+                    type="text"
+                    required
+                    value={editingClusterModal.name}
+                    onChange={(e) =>
+                      setEditingClusterModal({
+                        ...editingClusterModal,
+                        name: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span>Địa chỉ vị trí điểm sân</span>
+                  <input
+                    type="text"
+                    required
+                    value={editingClusterModal.address}
+                    onChange={(e) =>
+                      setEditingClusterModal({
+                        ...editingClusterModal,
+                        address: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span>Mô tả tiện ích / Ghi chú cơ sở</span>
+                  <input
+                    type="text"
+                    value={editingClusterModal.description}
+                    onChange={(e) =>
+                      setEditingClusterModal({
+                        ...editingClusterModal,
+                        description: e.target.value,
+                      })
+                    }
+                  />
+                </label>
+              </div>
+
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setEditingClusterModal(null)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={busyKey === `cluster-${editingClusterModal.id}`}
+                >
+                  {busyKey === `cluster-${editingClusterModal.id}` ? 'Đang lưu...' : 'Lưu thay đổi'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -10,6 +10,7 @@ export function createCourtRoutes(
   router.get('/clusters', courtController.listClusters);
   router.post('/clusters', authMiddleware, courtController.createCluster);
   router.put('/clusters/:id', authMiddleware, courtController.updateCluster);
+  router.delete('/clusters/:id', authMiddleware, courtController.deleteCluster);
   router.get('/', courtController.listCourts);
   router.get('/availability', courtController.getAvailability);
   router.post('/', authMiddleware, courtController.createCourt);

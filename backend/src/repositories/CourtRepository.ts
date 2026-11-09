@@ -104,6 +104,26 @@ export class CourtRepository extends BaseRepository {
     }
   }
 
+  public async deleteCluster(id: number): Promise<void> {
+    const courtsCountRes = await this.pool.query<{ count: string }>(
+      'SELECT COUNT(*)::text AS count FROM courts WHERE cluster_id = $1',
+      [id],
+    );
+    const count = Number(courtsCountRes.rows[0]?.count ?? 0);
+    if (count > 0) {
+      throw new ConflictError(
+        `Không thể xóa điểm sân này vì vẫn còn ${count} sân con trực thuộc. Vui lòng chuyển hoặc xóa các sân con trước.`,
+      );
+    }
+    const result = await this.pool.query(
+      'DELETE FROM court_clusters WHERE id = $1',
+      [id],
+    );
+    if (result.rowCount === 0) {
+      throw new NotFoundError(`Không tìm thấy điểm sân #${id}.`);
+    }
+  }
+
   public async findAll(): Promise<Court[]> {
     const result = await this.pool.query<CourtJoinedRow>(
       `SELECT
