@@ -292,14 +292,6 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
               )}
             </div>
           </div>
-          <div className="stat-tile stat-tile-highlight">
-            <div className="stat-label">Lựa chọn hiện tại</div>
-            <div className="stat-value">
-              {selectedSummary.entries.length > 0
-                ? `${selectedSummary.entries.length} sân • ${selectedSummary.totalSlots} giờ (${selectedSummary.grandTotal.toLocaleString('vi-VN')} VNĐ)`
-                : 'Chưa chọn khung giờ'}
-            </div>
-          </div>
         </div>
       )}
 
@@ -615,17 +607,11 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
                   {selectedSummary.grandTotal.toLocaleString('vi-VN')}đ
                 </strong>
               </div>
-              {selectedSummary.diffAmount !== 0 && (
+              {selectedSummary.diffAmount < 0 && (
                 <div className="booking-diff-note">
-                  {selectedSummary.diffAmount < 0 ? (
-                    <span className="slot-delta slot-delta-down">
-                      Tiết kiệm {Math.abs(selectedSummary.diffAmount).toLocaleString('vi-VN')}đ so với giá gốc
-                    </span>
-                  ) : (
-                    <span className="slot-delta slot-delta-up">
-                      Phụ thu giờ cao điểm +{selectedSummary.diffAmount.toLocaleString('vi-VN')}đ so với giá gốc
-                    </span>
-                  )}
+                  <span className="slot-delta slot-delta-down">
+                    Tiết kiệm {Math.abs(selectedSummary.diffAmount).toLocaleString('vi-VN')}đ so với giá gốc
+                  </span>
                 </div>
               )}
             </div>
