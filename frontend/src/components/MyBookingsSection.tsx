@@ -15,6 +15,7 @@ const STATUS_LABELS: Record<BookingStatus, string> = {
   CANCELLED: 'Đã hủy',
 };
 
+/** Kiểm tra Khách hàng có thể chủ động hủy đơn (đơn chưa kết thúc và trước giờ chơi sớm nhất). */
 function canCustomerCancel(booking: BookingListItemDto): boolean {
   if (booking.status !== 'PENDING' && booking.status !== 'CONFIRMED') {
     return false;
@@ -26,12 +27,17 @@ function canCustomerCancel(booking: BookingListItemDto): boolean {
   return new Date() < start;
 }
 
+/**
+ * Màn hình "Đơn đặt sân của tôi" dành cho Khách hàng (`CUSTOMER`):
+ * Hiển thị lịch sử đặt sân và cho phép hủy đơn hợp lệ trước giờ bắt đầu chơi.
+ */
 export function MyBookingsSection() {
   const [bookings, setBookings] = useState<BookingListItemDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  /** Tải danh sách đơn đặt sân thuộc tài khoản khách hàng đang đăng nhập. */
   const loadMyBookings = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -49,6 +55,7 @@ export function MyBookingsSection() {
     void loadMyBookings();
   }, [loadMyBookings]);
 
+  /** Gửi yêu cầu hủy đơn lên Backend (`PATCH /api/bookings/:id/status`) và nạp lại danh sách. */
   const handleCancel = async (bookingId: number) => {
     setBusyId(bookingId);
     setError(null);

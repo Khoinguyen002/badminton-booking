@@ -23,6 +23,12 @@ import './App.css';
 
 type TabKey = 'schedule' | 'my-bookings' | 'admin' | 'auth';
 
+/**
+ * Thành phần gốc của ứng dụng Frontend:
+ * - Tự động khôi phục phiên đăng nhập từ JWT lưu trong `localStorage`.
+ * - Lắng nghe sự kiện `UNAUTHORIZED_EVENT` (401) để tự động đăng xuất an toàn.
+ * - Điều hướng 4 tab cốt lõi theo vai trò người dùng (`CUSTOMER`, `ADMIN` hoặc khách vãng lai).
+ */
 export function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('schedule');
   const [user, setUser] = useState<UserDto | null>(null);
@@ -46,11 +52,13 @@ export function App() {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
   }, []);
 
+  /** Cập nhật người dùng và điều hướng tab mặc định tương ứng với vai trò. */
   const handleAuthSuccess = (loggedInUser: UserDto) => {
     setUser(loggedInUser);
     setActiveTab(loggedInUser.role === 'ADMIN' ? 'admin' : 'schedule');
   };
 
+  /** Xóa JWT khỏi trình duyệt và đưa người dùng về màn hình Lịch sân. */
   const handleLogout = () => {
     clearStoredToken();
     setUser(null);

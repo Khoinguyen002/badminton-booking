@@ -2,6 +2,7 @@ import { Hono, MiddlewareHandler } from 'hono';
 import { AuthController } from '../controllers/AuthController.js';
 import { AppEnv } from '../types/hono.js';
 
+/** Khai báo nhóm route xác thực tài khoản `/api/auth/*`. */
 export function createAuthRoutes(
   authController: AuthController,
   authMiddleware: MiddlewareHandler<AppEnv>,

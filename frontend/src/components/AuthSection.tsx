@@ -11,6 +11,9 @@ interface AuthSectionProps {
   onAuthSuccess: (user: UserDto) => void;
 }
 
+/**
+ * Màn hình Đăng nhập / Đăng ký tài khoản Khách hàng mới.
+ */
 export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
@@ -19,11 +22,13 @@ export function AuthSection({ onAuthSuccess }: AuthSectionProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  /** Chuyển đổi giữa chế độ đăng nhập và đăng ký, đồng thời xóa thông báo lỗi cũ. */
   const switchMode = (nextMode: 'login' | 'register') => {
     setMode(nextMode);
     setError(null);
   };
 
+  /** Gửi biểu mẫu xác thực lên API, lưu JWT và thông báo cho component cha `App`. */
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);

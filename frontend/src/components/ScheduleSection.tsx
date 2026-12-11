@@ -22,6 +22,11 @@ interface ScheduleSectionProps {
   onRequireLogin: () => void;
 }
 
+/**
+ * Giao diện Bảng lịch sân theo khung giờ (06:00 - 22:00).
+ * Cho phép tra cứu tình trạng sân theo ngày, lọc theo Điểm sân, chọn nhiều sân + nhiều khung giờ cùng lúc,
+ * xem xu hướng biến động giá (ưu đãi / cao điểm) và gửi yêu cầu đặt sân hàng loạt (`createBatchBookings`).
+ */
 export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) {
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayInVietnam());
   const [selectedCluster, setSelectedCluster] = useState<string>('ALL');
@@ -35,6 +40,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
     text: string;
   } | null>(null);
 
+  /** Tải danh sách sân và các khung giờ đã đặt của ngày được chọn từ API. */
   const loadSchedule = useCallback(async (date: string) => {
     setLoading(true);
     try {
@@ -100,6 +106,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
     return groups;
   }, [visibleCourts]);
 
+  /** Kiểm tra khung giờ `hour` của ngày `dateStr` đã bắt đầu hoặc trôi qua (theo giờ Việt Nam UTC+7) hay chưa. */
   const isPastSlot = (dateStr: string, hour: number): boolean => {
     const slotStart = new Date(
       `${dateStr}T${String(hour).padStart(2, '0')}:00:00+07:00`,
@@ -107,6 +114,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
     return slotStart <= new Date();
   };
 
+  /** Bật/tắt lựa chọn một khung giờ trên sân bất kỳ (chỉ dành cho Khách hàng hoặc Khách vãng lai). */
   const toggleSlot = (courtId: number, hour: number) => {
     if (user?.role === 'ADMIN') return;
     const targetCourt = courts.find((c) => c.id === courtId);
@@ -130,6 +138,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
     });
   };
 
+  /** Xóa toàn bộ khung giờ đang chọn của một sân khỏi thanh tóm tắt đặt lịch. */
   const removeCourtSelection = (courtId: number) => {
     setSelections((prev) => {
       const next = { ...prev };
@@ -189,6 +198,7 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
     };
   }, [courts, selections]);
 
+  /** Gửi yêu cầu đặt hàng loạt (`POST /api/bookings/batch`) và tự đồng bộ lại bảng lịch khi thành công hoặc xung đột 409. */
   const handleBook = async () => {
     if (selectedSummary.entries.length === 0) return;
     if (!user) {
@@ -283,7 +293,10 @@ export function ScheduleSection({ user, onRequireLogin }: ScheduleSectionProps) 
                   {visibleCourts.reduce((acc, court) => {
                     if (court.status !== 'ACTIVE') return acc;
                     const freeCount = SLOT_HOURS.filter(
-                      (h) => !court.bookedHours.includes(h) && !isPastSlot(selectedDate, h),
+                      (h) =>
+                        !court.bookedHours.includes(h) &&
+                        !isPastSlot(selectedDate, h) &&
+                        getCourtSlotPrice(court, h) > 0,
                     ).length;
                     return acc + freeCount;
                   }, 0)}{' '}

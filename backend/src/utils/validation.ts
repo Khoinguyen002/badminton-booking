@@ -1,8 +1,12 @@
 import { Context } from 'hono';
 import { ValidationError } from '../domain/errors/DomainError.js';
 
+/** Giá trị tối đa của kiểu `INTEGER` (32-bit signed) trong PostgreSQL. */
 export const INT4_MAX = 2_147_483_647;
 
+/**
+ * Kiểm tra giá trị đầu vào phải là chuỗi ký tự hợp lệ và không chứa null-byte `\0`.
+ */
 export function assertSafeString(value: unknown, fieldLabel: string): string {
   if (typeof value !== 'string' || value.includes('\0')) {
     throw new ValidationError(`${fieldLabel} không hợp lệ.`);
@@ -10,6 +14,9 @@ export function assertSafeString(value: unknown, fieldLabel: string): string {
   return value;
 }
 
+/**
+ * Kiểm tra định dạng `YYYY-MM-DD` và xác thực ngày tồn tại thực tế trên lịch Gregorian.
+ */
 export function assertValidCalendarDate(
   dateStr: unknown,
   fieldLabel = 'Ngày',
@@ -36,6 +43,9 @@ export function assertValidCalendarDate(
   return raw;
 }
 
+/**
+ * Chuyển đổi và kiểm tra giá trị phải là số nguyên dương nằm trong phạm vi `INT4` của PostgreSQL.
+ */
 export function parsePositiveInt(raw: unknown, fieldLabel: string): number {
   if (typeof raw === 'number') {
     if (Number.isInteger(raw) && raw >= 1 && raw <= INT4_MAX) {
@@ -54,6 +64,9 @@ export function parsePositiveInt(raw: unknown, fieldLabel: string): number {
   throw new ValidationError(`${fieldLabel} phải là số nguyên dương hợp lệ.`);
 }
 
+/**
+ * Phân tích body JSON từ Hono Context, đảm bảo payload là một đối tượng JSON hợp lệ.
+ */
 export async function parseJsonBody<T = Record<string, unknown>>(
   c: Context,
 ): Promise<T> {

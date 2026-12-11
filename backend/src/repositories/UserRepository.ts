@@ -12,6 +12,7 @@ interface UserRow {
   role: UserRole;
 }
 
+/** Dữ liệu đầu vào khi lưu tài khoản người dùng mới vào bảng `users`. */
 export interface CreateUserInput {
   fullName: string;
   email: string;
@@ -19,13 +20,23 @@ export interface CreateUserInput {
   role: UserRole;
 }
 
+/**
+ * Repository thao tác với bảng `users` trong PostgreSQL.
+ * Sử dụng `UserFactory` để ánh xạ bản ghi SQL sang đối tượng đa hình `Customer` hoặc `Admin`.
+ */
 export class UserRepository extends BaseRepository {
   private static readonly PG_UNIQUE_VIOLATION = '23505';
 
+  /**
+   * Khởi tạo UserRepository với PostgreSQL Connection Pool.
+   */
   public constructor(pool: pg.Pool) {
     super(pool);
   }
 
+  /**
+   * Tìm người dùng theo mã ID; trả về `null` nếu không tồn tại.
+   */
   public async findById(id: number): Promise<User | null> {
     const result = await this.pool.query<UserRow>(
       'SELECT id, full_name, email, password_hash, role FROM users WHERE id = $1',
@@ -35,6 +46,9 @@ export class UserRepository extends BaseRepository {
     return row ? this.mapRowToEntity(row) : null;
   }
 
+  /**
+   * Tìm người dùng theo địa chỉ email (đã chuẩn hóa lowercase + trim).
+   */
   public async findByEmail(email: unknown): Promise<User | null> {
     const normalizedEmail = assertSafeString(email, 'Email')
       .trim()
@@ -47,6 +61,10 @@ export class UserRepository extends BaseRepository {
     return row ? this.mapRowToEntity(row) : null;
   }
 
+  /**
+   * Tạo tài khoản mới sau khi kiểm tra toàn bộ ràng buộc thông qua Entity nháp (`UserFactory`).
+   * Bắt mã lỗi PostgreSQL `23505` (trùng email) để trả về `ConflictError` (HTTP 409).
+   */
   public async create(input: CreateUserInput): Promise<User> {
     // Khởi tạo nháp Entity để thực thi toàn bộ ràng buộc đóng gói trước khi INSERT
     const draft = UserFactory.create({
@@ -78,6 +96,9 @@ export class UserRepository extends BaseRepository {
     }
   }
 
+  /**
+   * Ánh xạ một dòng dữ liệu bảng `users` sang đúng phân lớp `Customer` hoặc `Admin`.
+   */
   private mapRowToEntity(row: UserRow): User {
     return UserFactory.create({
       id: row.id,
