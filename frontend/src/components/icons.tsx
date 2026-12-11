@@ -4,7 +4,7 @@ export interface IconProps extends SVGProps<SVGSVGElement> {
   size?: number | string;
 }
 
-// Sân cầu lông / Court lines icon
+/** Biểu tượng sân cầu lông (CourtIcon). */
 export function CourtIcon({ size = 18, ...props }: IconProps) {
   return (
     <svg
@@ -27,7 +27,7 @@ export function CourtIcon({ size = 18, ...props }: IconProps) {
   );
 }
 
-// Điểm sân / Venue complex icon
+/** Biểu tượng Điểm sân / Cơ sở cầu lông (ClusterIcon). */
 export function ClusterIcon({ size = 18, ...props }: IconProps) {
   return (
     <svg
@@ -54,7 +54,7 @@ export function ClusterIcon({ size = 18, ...props }: IconProps) {
   );
 }
 
-// Quản lý đơn đặt / Bookings checklist icon
+/** Biểu tượng quản lý đơn đặt sân (BookingIcon). */
 export function BookingIcon({ size = 18, ...props }: IconProps) {
   return (
     <svg
@@ -76,7 +76,7 @@ export function BookingIcon({ size = 18, ...props }: IconProps) {
   );
 }
 
-// Vị trí bản đồ / Location Map Pin icon
+/** Biểu tượng vị trí bản đồ (MapPinIcon). */
 export function MapPinIcon({ size = 15, ...props }: IconProps) {
   return (
     <svg
@@ -97,7 +97,7 @@ export function MapPinIcon({ size = 15, ...props }: IconProps) {
   );
 }
 
-// Thao tác nhanh / Quick Zap icon
+/** Biểu tượng thao tác nhanh (ZapIcon). */
 export function ZapIcon({ size = 15, ...props }: IconProps) {
   return (
     <svg
@@ -117,7 +117,7 @@ export function ZapIcon({ size = 15, ...props }: IconProps) {
   );
 }
 
-// Lịch ngày / Calendar icon
+/** Biểu tượng lịch ngày (CalendarIcon). */
 export function CalendarIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -140,7 +140,7 @@ export function CalendarIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Đồng hồ / Clock icon
+/** Biểu tượng đồng hồ (ClockIcon). */
 export function ClockIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -161,7 +161,7 @@ export function ClockIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Khách hàng / User Profile icon
+/** Biểu tượng hồ sơ người dùng (UserIcon). */
 export function UserIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -182,7 +182,7 @@ export function UserIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Đăng nhập / Key icon
+/** Biểu tượng đăng nhập / chìa khóa (KeyIcon). */
 export function KeyIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -203,7 +203,7 @@ export function KeyIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Đăng xuất / Logout icon
+/** Biểu tượng đăng xuất (LogoutIcon). */
 export function LogoutIcon({ size = 15, ...props }: IconProps) {
   return (
     <svg
@@ -225,7 +225,7 @@ export function LogoutIcon({ size = 15, ...props }: IconProps) {
   );
 }
 
-// Bảng điều khiển / Sliders icon
+/** Biểu tượng thanh điều khiển quản trị (SlidersIcon). */
 export function SlidersIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -253,7 +253,7 @@ export function SlidersIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Dấu tích xác nhận / Check icon
+/** Biểu tượng dấu tích xác nhận (CheckIcon). */
 export function CheckIcon({ size = 14, ...props }: IconProps) {
   return (
     <svg
@@ -273,7 +273,7 @@ export function CheckIcon({ size = 14, ...props }: IconProps) {
   );
 }
 
-// Mũi tên chuyển tiếp / Chevron Right
+/** Biểu tượng mũi tên chuyển tiếp (ChevronRightIcon). */
 export function ChevronRightIcon({ size = 14, ...props }: IconProps) {
   return (
     <svg
@@ -293,7 +293,7 @@ export function ChevronRightIcon({ size = 14, ...props }: IconProps) {
   );
 }
 
-// Quả cầu lông thương hiệu / Brand Shuttlecock Badge
+/** Biểu tượng quả cầu lông thương hiệu (BrandShuttlecockIcon). */
 export function BrandShuttlecockIcon({ size = 26, ...props }: IconProps) {
   return (
     <svg
@@ -320,7 +320,7 @@ export function BrandShuttlecockIcon({ size = 26, ...props }: IconProps) {
   );
 }
 
-// Mũi tên giảm giá / Trend Down Arrow
+/** Biểu tượng mũi tên giảm giá (TrendDownIcon). */
 export function TrendDownIcon({ size = 11, ...props }: IconProps) {
   return (
     <svg
@@ -341,7 +341,7 @@ export function TrendDownIcon({ size = 11, ...props }: IconProps) {
   );
 }
 
-// Mũi tên tăng giá / Trend Up Arrow
+/** Biểu tượng mũi tên tăng giá cao điểm (TrendUpIcon). */
 export function TrendUpIcon({ size = 11, ...props }: IconProps) {
   return (
     <svg
@@ -362,7 +362,7 @@ export function TrendUpIcon({ size = 11, ...props }: IconProps) {
   );
 }
 
-// Chiếc vé / Ticket icon cho My Bookings
+/** Biểu tượng vé đặt sân của tôi (TicketIcon). */
 export function TicketIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -383,7 +383,7 @@ export function TicketIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Plus icon
+/** Biểu tượng dấu cộng thêm mới (PlusIcon). */
 export function PlusIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -404,7 +404,7 @@ export function PlusIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Edit / Pencil icon
+/** Biểu tượng chỉnh sửa (EditIcon). */
 export function EditIcon({ size = 15, ...props }: IconProps) {
   return (
     <svg
@@ -424,7 +424,7 @@ export function EditIcon({ size = 15, ...props }: IconProps) {
   );
 }
 
-// Trash / Delete icon
+/** Biểu tượng thùng rác xóa (TrashIcon). */
 export function TrashIcon({ size = 15, ...props }: IconProps) {
   return (
     <svg
@@ -447,7 +447,7 @@ export function TrashIcon({ size = 15, ...props }: IconProps) {
   );
 }
 
-// Info / Eye detail icon
+/** Biểu tượng xem chi tiết thông tin (InfoIcon). */
 export function InfoIcon({ size = 15, ...props }: IconProps) {
   return (
     <svg
@@ -469,7 +469,7 @@ export function InfoIcon({ size = 15, ...props }: IconProps) {
   );
 }
 
-// Close / X icon
+/** Biểu tượng đóng hộp thoại (CloseIcon). */
 export function CloseIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg
@@ -490,7 +490,7 @@ export function CloseIcon({ size = 16, ...props }: IconProps) {
   );
 }
 
-// Lock / Khóa icon
+/** Biểu tượng ổ khóa (LockIcon). */
 export function LockIcon({ size = 14, ...props }: IconProps) {
   return (
     <svg
@@ -511,7 +511,7 @@ export function LockIcon({ size = 14, ...props }: IconProps) {
   );
 }
 
-// Unlock / Mở khóa icon
+/** Biểu tượng mở khóa (UnlockIcon). */
 export function UnlockIcon({ size = 14, ...props }: IconProps) {
   return (
     <svg

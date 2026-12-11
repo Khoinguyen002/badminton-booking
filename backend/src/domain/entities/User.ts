@@ -119,30 +119,37 @@ export abstract class User {
 export class Customer extends User {
   public override readonly role: UserRole = 'CUSTOMER';
 
+  /** Khởi tạo đối tượng Khách hàng từ thuộc tính người dùng. */
   public constructor(props: UserProps) {
     super(props);
   }
 
+  /** Khách hàng không có quyền quản lý Điểm sân và Sân. */
   public override canManageCourts(): boolean {
     return false;
   }
 
+  /** Khách hàng chỉ xem được đơn đặt sân của chính mình. */
   public override canManageAllBookings(): boolean {
     return false;
   }
 
+  /** Chặn Khách hàng thêm hoặc chỉnh sửa Điểm sân/Sân (`ForbiddenError`). */
   public override assertCanManageCourts(): void {
     throw new ForbiddenError('Chỉ Quản lý sân mới có quyền thêm hoặc cập nhật sân.');
   }
 
+  /** Cho phép Khách hàng thực hiện đặt sân. */
   public override assertCanCreateBooking(): void {
     // Customer được phép đặt sân
   }
 
+  /** Chặn Khách hàng tự xác nhận đơn đặt sân (`ForbiddenError`). */
   public override assertCanConfirmBooking(): void {
     throw new ForbiddenError('Chỉ Quản lý sân mới có quyền xác nhận đơn đặt sân.');
   }
 
+  /** Chặn Khách hàng tự đánh dấu hoàn thành đơn đặt sân (`ForbiddenError`). */
   public override assertCanCompleteBooking(): void {
     throw new ForbiddenError('Chỉ Quản lý sân mới có quyền hoàn thành đơn đặt sân.');
   }
@@ -169,36 +176,44 @@ export class Customer extends User {
 export class Admin extends User {
   public override readonly role: UserRole = 'ADMIN';
 
+  /** Khởi tạo đối tượng Quản lý sân từ thuộc tính người dùng. */
   public constructor(props: UserProps) {
     super(props);
   }
 
+  /** Quản lý sân có toàn quyền quản trị Điểm sân và Sân. */
   public override canManageCourts(): boolean {
     return true;
   }
 
+  /** Quản lý sân được phép xem và quản trị toàn bộ đơn đặt sân trong hệ thống. */
   public override canManageAllBookings(): boolean {
     return true;
   }
 
+  /** Cho phép Quản lý sân thực hiện thao tác CRUD Điểm sân và Sân. */
   public override assertCanManageCourts(): void {
     // Admin được quyền quản lý sân
   }
 
+  /** Không cho phép tài khoản Quản lý sân đặt sân cá nhân nhằm tách biệt vai trò vận hành. */
   public override assertCanCreateBooking(): void {
     throw new ForbiddenError(
       'Tài khoản Quản lý sân dùng để vận hành hệ thống, không dùng để đặt sân cá nhân.',
     );
   }
 
+  /** Cho phép Quản lý sân xác nhận (duyệt) đơn đặt sân. */
   public override assertCanConfirmBooking(): void {
     // Admin được quyền xác nhận đơn
   }
 
+  /** Cho phép Quản lý sân đánh dấu hoàn thành đơn đặt sân. */
   public override assertCanCompleteBooking(): void {
     // Admin được quyền hoàn thành đơn
   }
 
+  /** Cho phép Quản lý sân chủ động hủy mọi đơn (trạng thái hợp lệ do BookingState kiểm soát). */
   public override assertCanCancelBooking(_booking: Booking, _now: Date): void {
     // Admin được quyền chủ động hủy đơn vi phạm (ràng buộc trạng thái đơn vẫn do BookingState kiểm soát)
   }

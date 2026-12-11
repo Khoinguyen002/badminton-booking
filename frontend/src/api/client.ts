@@ -177,6 +177,7 @@ export function extractTierPrices(
   slotPrices: SlotPricesMap | undefined,
   fallbackPrice: number,
 ): { morning: number; day: number; evening: number } {
+  /** Đọc đơn giá của giờ `h` từ `slotPrices` hoặc dùng giá dự phòng. */
   const get = (h: number) => {
     const val =
       slotPrices?.[h] ??
@@ -198,6 +199,7 @@ export const UNAUTHORIZED_EVENT = 'badminton:unauthorized';
 export class ApiError extends Error {
   public readonly status: number;
 
+  /** Khởi tạo đối tượng lỗi API kèm mã HTTP status và thông báo tiếng Việt. */
   public constructor(status: number, message: string) {
     super(message);
     this.status = status;

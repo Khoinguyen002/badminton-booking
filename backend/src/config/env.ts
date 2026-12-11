@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 
+/** Thử nạp tệp biến môi trường `.env` tại đường dẫn tương đối; bỏ qua nếu không tồn tại. */
 function tryLoadEnv(relativeUrl: string): void {
   try {
     const filePath = fileURLToPath(new URL(relativeUrl, import.meta.url));
@@ -15,6 +16,7 @@ tryLoadEnv('../../../.env');
 
 const rawPort = Number(process.env.PORT ?? 3000);
 
+/** Đối tượng cấu hình môi trường tập trung cho Backend (PORT, DATABASE_URL, JWT_SECRET). */
 export const env = {
   port: Number.isInteger(rawPort) && rawPort > 0 ? rawPort : 3000,
   databaseUrl:

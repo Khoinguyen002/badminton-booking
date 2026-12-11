@@ -39,10 +39,12 @@ export abstract class BookingState {
 export class PendingState extends BookingState {
   public override readonly status: BookingStatus = 'PENDING';
 
+  /** Chuyển đơn từ `PENDING` sang `CONFIRMED`. */
   public override confirm(): BookingState {
     return new ConfirmedState();
   }
 
+  /** Chuyển đơn từ `PENDING` sang `CANCELLED`. */
   public override cancel(): BookingState {
     return new CancelledState();
   }
@@ -52,10 +54,12 @@ export class PendingState extends BookingState {
 export class ConfirmedState extends BookingState {
   public override readonly status: BookingStatus = 'CONFIRMED';
 
+  /** Chuyển đơn từ `CONFIRMED` sang `COMPLETED`. */
   public override complete(): BookingState {
     return new CompletedState();
   }
 
+  /** Chuyển đơn từ `CONFIRMED` sang `CANCELLED`. */
   public override cancel(): BookingState {
     return new CancelledState();
   }

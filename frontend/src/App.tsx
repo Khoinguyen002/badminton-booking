@@ -42,6 +42,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    /** Tự động đăng xuất và đưa về tab Lịch sân nếu đang ở tab yêu cầu xác thực. */
     const handleUnauthorized = () => {
       setUser(null);
       setActiveTab((prev) =>

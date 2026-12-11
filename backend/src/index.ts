@@ -23,15 +23,17 @@ import { AppEnv } from './types/hono.js';
 import { JwtTokenService } from './utils/JwtTokenService.js';
 import { PasswordHasher } from './utils/PasswordHasher.js';
 
-// Khởi tạo tường minh các lớp theo đúng luồng phụ thuộc (Manual Dependency Injection)
+// 1. Khởi tạo tầng Hạ tầng (Database Pool) và Dịch vụ Tiện ích (Hashing, JWT)
 const dbPool = createDbPool(env.databaseUrl);
 const passwordHasher = new PasswordHasher();
 const jwtTokenService = new JwtTokenService(env.jwtSecret);
 
+// 2. Khởi tạo tầng Repository (Manual Dependency Injection với pg.Pool)
 const userRepository = new UserRepository(dbPool);
 const courtRepository = new CourtRepository(dbPool);
 const bookingRepository = new BookingRepository(dbPool);
 
+// 3. Khởi tạo tầng Service điều phối nghiệp vụ
 const authService = new AuthService(
   userRepository,
   passwordHasher,
@@ -40,16 +42,19 @@ const authService = new AuthService(
 const courtService = new CourtService(courtRepository);
 const bookingService = new BookingService(bookingRepository);
 
+// 4. Khởi tạo tầng Controller và Middleware xác thực JWT
 const authController = new AuthController(authService);
 const courtController = new CourtController(courtService);
 const bookingController = new BookingController(bookingService);
 
 const authMiddleware = createAuthMiddleware(jwtTokenService, userRepository);
 
+// 5. Khởi tạo ứng dụng Hono, gắn CORS, endpoint healthcheck và 3 nhóm route nghiệp vụ
 const app = new Hono<AppEnv>();
 
 app.use('/api/*', cors());
 
+/** Endpoint kiểm tra trạng thái sống của máy chủ Backend (`GET /api/health`). */
 app.get('/api/health', (c) => {
   return c.json({
     data: {
@@ -67,6 +72,7 @@ app.route(
   createBookingRoutes(bookingController, authMiddleware),
 );
 
+/** Bộ xử lý lỗi tập trung: ánh xạ đa hình `DomainError` sang HTTP Status Code tương ứng. */
 app.onError((err, c) => {
   if (err instanceof DomainError) {
     return c.json(
@@ -82,6 +88,10 @@ app.onError((err, c) => {
   );
 });
 
+/**
+ * Khởi tạo lược đồ CSDL (tự seed tài khoản Admin mẫu nếu chưa có)
+ * và mở cổng HTTP lắng nghe kết nối trên `env.port`.
+ */
 async function bootstrap(): Promise<void> {
   await initDb(dbPool, passwordHasher);
 

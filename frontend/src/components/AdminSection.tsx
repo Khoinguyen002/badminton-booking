@@ -191,20 +191,24 @@ export function AdminSection() {
     return bookings.filter((b) => b.status === filterBookingStatus);
   }, [bookings, filterBookingStatus]);
 
+  /** Mở rộng hoặc thu gọn phần hiển thị danh sách sân của một Điểm sân trong Accordion. */
   const toggleClusterExpand = (clusterId: number) => {
     setExpandedClusterIds((prev) =>
       prev.includes(clusterId) ? prev.filter((id) => id !== clusterId) : [...prev, clusterId],
     );
   };
 
+  /** Mở rộng tất cả Điểm sân đang có. */
   const expandAllClusters = () => {
     setExpandedClusterIds(clusters.map((c) => c.id));
   };
 
+  /** Thu gọn toàn bộ danh sách Điểm sân. */
   const collapseAllClusters = () => {
     setExpandedClusterIds([]);
   };
 
+  /** Khóa (đặt giá = 0) hoặc mở lại một khung giờ trong biểu mẫu thêm sân mới. */
   const toggleNewSlotAvailable = (hour: number) => {
     setNewSlotPrices((prev) => {
       const currentPrice = prev[hour] ?? 0;
@@ -217,6 +221,7 @@ export function AdminSection() {
     });
   };
 
+  /** Khóa (đặt giá = 0) hoặc mở lại một khung giờ trong hộp thoại chỉnh sửa sân. */
   const toggleEditSlotAvailable = (hour: number) => {
     if (!editingCourt) return;
     const currentPrice = editingCourt.slotPrices[hour] ?? 0;
@@ -343,6 +348,7 @@ export function AdminSection() {
     [newBasePrice, newSlotPrices],
   );
 
+  /** Áp dụng giá gốc tham chiếu cho toàn bộ 16 khung giờ khi thêm sân mới. */
   const handleApplyBaseToAllNewSlots = () => {
     const price = Number(newBasePrice);
     if (!price || price <= 0) return;
@@ -353,6 +359,7 @@ export function AdminSection() {
     setNewSlotPrices(next);
   };
 
+  /** Áp dụng giá gốc tham chiếu cho toàn bộ 16 khung giờ trong modal sửa sân. */
   const handleApplyBaseToAllEditSlots = () => {
     if (!editingCourt) return;
     const price = Number(editingCourt.basePrice);
@@ -402,6 +409,7 @@ export function AdminSection() {
     }
   };
 
+  /** Nạp dữ liệu hiện tại của sân vào state `editingCourt` để mở modal chỉnh sửa. */
   const startEditCourt = (court: CourtDto) => {
     const map: SlotPricesMap = {};
     for (const h of SLOT_HOURS) {
@@ -418,6 +426,7 @@ export function AdminSection() {
     });
   };
 
+  /** Lưu cấu hình sân và bảng giá 16 khung giờ từ modal chỉnh sửa lên Backend. */
   const handleSaveEditingCourt = async () => {
     if (!editingCourt) return;
     setBusyKey(`court-${editingCourt.id}`);
@@ -451,6 +460,7 @@ export function AdminSection() {
     }
   };
 
+  /** Chuyển đổi nhanh trạng thái sân giữa Đang hoạt động (`ACTIVE`) và Bảo trì (`MAINTENANCE`). */
   const handleToggleCourtStatus = async (court: CourtDto) => {
     setBusyKey(`court-${court.id}`);
     setFeedback(null);
@@ -484,6 +494,7 @@ export function AdminSection() {
     }
   };
 
+  /** Thực hiện thao tác duyệt (`CONFIRM`), hoàn thành (`COMPLETE`) hoặc hủy (`CANCEL`) đơn đặt sân. */
   const handleBookingAction = async (bookingId: number, action: BookingAction) => {
     setBusyKey(`booking-${bookingId}`);
     setFeedback(null);

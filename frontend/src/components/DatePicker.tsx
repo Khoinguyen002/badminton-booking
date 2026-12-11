@@ -91,6 +91,7 @@ export function DatePicker({
   useEffect(() => {
     if (!open) return;
 
+    /** Đóng popover lịch khi người dùng bấm ra ngoài vùng DatePicker. */
     const handleClickOutside = (event: MouseEvent) => {
       if (
         containerRef.current &&
@@ -100,6 +101,7 @@ export function DatePicker({
       }
     };
 
+    /** Đóng popover lịch khi người dùng nhấn phím Escape. */
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false);
@@ -166,12 +168,14 @@ export function DatePicker({
     return cells;
   }, [viewYear, viewMonth]);
 
+  /** Chuyển tháng đang xem trên lịch tiến/lùi `delta` tháng. */
   const changeMonth = (delta: number) => {
     const next = new Date(viewYear, viewMonth + delta, 1);
     setViewYear(next.getFullYear());
     setViewMonth(next.getMonth());
   };
 
+  /** Chọn một ngày cụ thể từ lưới lịch và đóng popover. */
   const handleSelectDate = (ymd: string) => {
     onChange(ymd);
     setOpen(false);

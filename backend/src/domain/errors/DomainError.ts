@@ -5,6 +5,7 @@
 export abstract class DomainError extends Error {
   public abstract readonly statusCode: number;
 
+  /** Khởi tạo lỗi nghiệp vụ và gán `name` theo tên lớp con thực tế. */
   protected constructor(message: string) {
     super(message);
     this.name = new.target.name;
@@ -15,6 +16,7 @@ export abstract class DomainError extends Error {
 export class ValidationError extends DomainError {
   public override readonly statusCode = 400;
 
+  /** Khởi tạo lỗi dữ liệu không hợp lệ (HTTP 400). */
   public constructor(message: string) {
     super(message);
   }
@@ -24,6 +26,7 @@ export class ValidationError extends DomainError {
 export class UnauthorizedError extends DomainError {
   public override readonly statusCode = 401;
 
+  /** Khởi tạo lỗi chưa đăng nhập / phiên không hợp lệ (HTTP 401). */
   public constructor(message = 'Chưa đăng nhập hoặc phiên đăng nhập không hợp lệ.') {
     super(message);
   }
@@ -33,6 +36,7 @@ export class UnauthorizedError extends DomainError {
 export class ForbiddenError extends DomainError {
   public override readonly statusCode = 403;
 
+  /** Khởi tạo lỗi từ chối quyền truy cập (HTTP 403). */
   public constructor(message = 'Bạn không có quyền thực hiện thao tác này.') {
     super(message);
   }
@@ -42,6 +46,7 @@ export class ForbiddenError extends DomainError {
 export class NotFoundError extends DomainError {
   public override readonly statusCode = 404;
 
+  /** Khởi tạo lỗi không tìm thấy bản ghi (HTTP 404). */
   public constructor(message: string) {
     super(message);
   }
@@ -51,6 +56,7 @@ export class NotFoundError extends DomainError {
 export class ConflictError extends DomainError {
   public override readonly statusCode = 409;
 
+  /** Khởi tạo lỗi xung đột trạng thái/dữ liệu (HTTP 409). */
   public constructor(message: string) {
     super(message);
   }
