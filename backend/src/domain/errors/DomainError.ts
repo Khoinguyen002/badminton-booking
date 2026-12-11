@@ -1,3 +1,7 @@
+/**
+ * Lớp lỗi nghiệp vụ trừu tượng cơ sở (`DomainError`):
+ * Cho phép Global Error Handler ở `index.ts` ánh xạ đa hình sang HTTP status code tương ứng.
+ */
 export abstract class DomainError extends Error {
   public abstract readonly statusCode: number;
 
@@ -7,6 +11,7 @@ export abstract class DomainError extends Error {
   }
 }
 
+/** Lỗi dữ liệu đầu vào hoặc vi phạm quy tắc miền giá trị (HTTP 400). */
 export class ValidationError extends DomainError {
   public override readonly statusCode = 400;
 
@@ -15,6 +20,7 @@ export class ValidationError extends DomainError {
   }
 }
 
+/** Lỗi chưa xác thực hoặc token không hợp lệ/hết hạn (HTTP 401). */
 export class UnauthorizedError extends DomainError {
   public override readonly statusCode = 401;
 
@@ -23,6 +29,7 @@ export class UnauthorizedError extends DomainError {
   }
 }
 
+/** Lỗi không đủ quyền thực hiện thao tác theo vai trò (HTTP 403). */
 export class ForbiddenError extends DomainError {
   public override readonly statusCode = 403;
 
@@ -31,6 +38,7 @@ export class ForbiddenError extends DomainError {
   }
 }
 
+/** Lỗi không tìm thấy tài nguyên yêu cầu (HTTP 404). */
 export class NotFoundError extends DomainError {
   public override readonly statusCode = 404;
 
@@ -39,6 +47,7 @@ export class NotFoundError extends DomainError {
   }
 }
 
+/** Lỗi xung đột dữ liệu, ví dụ trùng email hoặc trùng lịch sân (HTTP 409). */
 export class ConflictError extends DomainError {
   public override readonly statusCode = 409;
 

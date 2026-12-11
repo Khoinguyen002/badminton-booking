@@ -1,6 +1,7 @@
 import { assertSafeString } from '../../utils/validation.js';
 import { ValidationError } from '../errors/DomainError.js';
 
+/** Thuộc tính lưu trữ của một Điểm sân (cơ sở / địa điểm). */
 export interface CourtClusterProps {
   id: number;
   name: string;
@@ -8,9 +9,16 @@ export interface CourtClusterProps {
   description: string;
 }
 
+/**
+ * Thực thể Điểm sân (`CourtCluster`): đại diện cho một cơ sở sân cầu lông gồm nhiều sân con trực thuộc.
+ * Đóng gói (Encapsulation) kiểm tra độ dài và tính hợp lệ của tên, địa chỉ và mô tả tiện ích.
+ */
 export class CourtCluster {
   private readonly props: CourtClusterProps;
 
+  /**
+   * Khởi tạo và kiểm tra toàn bộ ràng buộc đầu vào cho Điểm sân.
+   */
   public constructor(props: {
     id: number;
     name: string;
@@ -57,6 +65,7 @@ export class CourtCluster {
     return this.props.description;
   }
 
+  /** Trả về bản sao dữ liệu Điểm sân dùng cho phản hồi JSON. */
   public toJSON(): CourtClusterProps {
     return { ...this.props };
   }

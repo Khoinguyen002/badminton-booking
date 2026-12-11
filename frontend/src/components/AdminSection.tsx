@@ -48,17 +48,20 @@ const STATUS_LABELS: Record<BookingStatus, string> = {
   CANCELLED: 'Đã hủy',
 };
 
+/** Tính đơn giá thấp nhất trong các khung giờ đang mở (> 0) của bảng giá 16 giờ. */
 function computeMinFromMap(slotPrices: SlotPricesMap): number {
   const vals = SLOT_HOURS.map((h) => Number(slotPrices[h]) || 0).filter((v) => v > 0);
   return vals.length > 0 ? Math.min(...vals) : 0;
 }
 
+/** Xác định giá gốc tham chiếu: ưu tiên giá nhập tay, nếu trống thì lấy giá khung giờ nhỏ nhất. */
 function resolveRefPrice(basePriceInput: string, slotPrices: SlotPricesMap): number {
   const parsed = Number(basePriceInput);
   if (Number.isInteger(parsed) && parsed > 0) return parsed;
   return computeMinFromMap(slotPrices);
 }
 
+/** Tạo bảng giá mặc định cho đủ 16 khung giờ (06h - 21h) với cùng một đơn giá khởi tạo. */
 function createDefaultSlotPrices(initialPrice = 70000): SlotPricesMap {
   const map: SlotPricesMap = {};
   for (const h of SLOT_HOURS) {
@@ -69,6 +72,11 @@ function createDefaultSlotPrices(initialPrice = 70000): SlotPricesMap {
 
 export type AdminTabKey = 'courts' | 'bookings';
 
+/**
+ * Trang quản trị dành riêng cho Quản lý sân (`ADMIN`):
+ * - Tab 1: Quản lý Điểm sân (CRUD), danh sách Sân theo dạng Accordion và cấu hình giá 16 khung giờ.
+ * - Tab 2: Duyệt / xác nhận / hoàn thành / hủy đơn đặt sân của khách hàng theo ngày & trạng thái.
+ */
 export function AdminSection() {
   const [activeAdminTab, setActiveAdminTab] = useState<AdminTabKey>('courts');
 
@@ -87,7 +95,6 @@ export function AdminSection() {
   const [newClusterTitle, setNewClusterTitle] = useState('');
   const [newClusterAddress, setNewClusterAddress] = useState('');
   const [newClusterDesc, setNewClusterDesc] = useState('');
-  const [editingCluster, setEditingCluster] = useState<CourtClusterDto | null>(null);
 
   // Modal states cho Điểm sân (Detail / Add / Edit)
   const [viewingCluster, setViewingCluster] = useState<CourtClusterDto | null>(null);
@@ -121,6 +128,7 @@ export function AdminSection() {
     text: string;
   } | null>(null);
 
+  /** Tải đồng thời danh sách Điểm sân, Sân và Đơn đặt sân (tối ưu bằng Promise.all). */
   const loadData = useCallback(async (date: string) => {
     setLoading(true);
     try {
@@ -178,11 +186,6 @@ export function AdminSection() {
     return clusters.filter((c) => c.id === filterClusterId);
   }, [clusters, filterClusterId]);
 
-  const visibleCourts = useMemo(() => {
-    if (filterClusterId === 'ALL') return courts;
-    return courts.filter((c) => c.clusterId === filterClusterId);
-  }, [courts, filterClusterId]);
-
   const visibleBookings = useMemo(() => {
     if (filterBookingStatus === 'ALL') return bookings;
     return bookings.filter((b) => b.status === filterBookingStatus);
@@ -228,67 +231,14 @@ export function AdminSection() {
     });
   };
 
-  const handleAddCluster = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusyKey('create-cluster');
-    setFeedback(null);
-    try {
-      const created = await createCluster({
-        name: newClusterTitle,
-        address: newClusterAddress,
-        description: newClusterDesc,
-      });
-      setNewClusterTitle('');
-      setNewClusterAddress('');
-      setNewClusterDesc('');
-      setNewClusterId(created.id);
-      await loadData(filterDate);
-      setFeedback({
-        type: 'success',
-        text: `Đã thêm điểm sân "${created.name}" (${created.address}).`,
-      });
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Thêm điểm sân thất bại.',
-      });
-    } finally {
-      setBusyKey(null);
-    }
-  };
-
-  const handleSaveCluster = async () => {
-    if (!editingCluster) return;
-    setBusyKey(`cluster-${editingCluster.id}`);
-    setFeedback(null);
-    try {
-      await updateCluster(editingCluster.id, {
-        name: editingCluster.name,
-        address: editingCluster.address,
-        description: editingCluster.description,
-      });
-      setEditingCluster(null);
-      await loadData(filterDate);
-      setFeedback({
-        type: 'success',
-        text: `Đã cập nhật thông tin điểm sân "${editingCluster.name}".`,
-      });
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Cập nhật điểm sân thất bại.',
-      });
-    } finally {
-      setBusyKey(null);
-    }
-  };
-
+  /** Xử lý xóa Điểm sân; chặn thao tác nếu Điểm sân vẫn còn sân trực thuộc. */
   const handleDeleteCluster = async (cluster: CourtClusterDto) => {
     const courtCount = courts.filter((c) => c.clusterId === cluster.id).length;
     if (courtCount > 0) {
-      alert(
-        `Không thể xóa điểm sân "${cluster.name}" vì vẫn còn ${courtCount} sân trực thuộc. Vui lòng chuyển hoặc xóa các sân trước khi xóa điểm sân.`,
-      );
+      setFeedback({
+        type: 'error',
+        text: `Không thể xóa điểm sân "${cluster.name}" vì vẫn còn ${courtCount} sân trực thuộc. Vui lòng chuyển hoặc xóa các sân trước khi xóa điểm sân.`,
+      });
       return;
     }
 
@@ -325,6 +275,7 @@ export function AdminSection() {
     }
   };
 
+  /** Tạo mới Điểm sân từ hộp thoại Modal 2. */
   const handleCreateClusterFromModal = async (e: FormEvent) => {
     e.preventDefault();
     setBusyKey('create-cluster');
@@ -355,6 +306,7 @@ export function AdminSection() {
     }
   };
 
+  /** Lưu chỉnh sửa Điểm sân từ hộp thoại Modal 3. */
   const handleUpdateClusterFromModal = async (e: FormEvent) => {
     e.preventDefault();
     if (!editingClusterModal) return;
@@ -415,10 +367,12 @@ export function AdminSection() {
     });
   };
 
+  /** Tạo mới Sân cầu lông trong Điểm sân, đặt lại biểu mẫu và đóng modal khi thành công. */
   const handleAddCourt = async (e: FormEvent) => {
     e.preventDefault();
     setBusyKey('create-court');
     setFeedback(null);
+    const createdCourtName = newName.trim();
     try {
       await createCourt({
         clusterId: newClusterId,
@@ -430,10 +384,13 @@ export function AdminSection() {
       });
       setNewName('');
       setNewLocationDetail('');
+      setNewBasePrice('70000');
+      setNewSlotPrices(createDefaultSlotPrices(70000));
+      setShowAddCourtForm(false);
       await loadData(filterDate);
       setFeedback({
         type: 'success',
-        text: `Đã thêm sân "${newName}" (Mốc giá gốc: ${newRefPreview.toLocaleString('vi-VN')}đ/h).`,
+        text: `Đã thêm sân "${createdCourtName}" (Mốc giá gốc: ${newRefPreview.toLocaleString('vi-VN')}đ/h).`,
       });
     } catch (err) {
       setFeedback({

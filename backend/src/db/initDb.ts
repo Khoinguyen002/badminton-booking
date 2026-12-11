@@ -6,6 +6,10 @@ const DEFAULT_ADMIN_EMAIL = 'admin@badminton.local';
 const DEFAULT_ADMIN_PASSWORD = 'admin123';
 const DEFAULT_ADMIN_NAME = 'Quản lý sân';
 
+/**
+ * Khởi tạo lược đồ CSDL từ `schema.sql` (idempotent) và tạo sẵn tài khoản Quản lý sân mẫu
+ * (`admin@badminton.local`) nếu chưa tồn tại trong bảng `users`.
+ */
 export async function initDb(
   pool: pg.Pool,
   passwordHasher: PasswordHasher,

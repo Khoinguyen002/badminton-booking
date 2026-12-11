@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTodayInVietnam } from '../api/client';
+import { CalendarIcon } from './icons';
 
 interface DatePickerProps {
   value: string;
@@ -20,6 +21,7 @@ const DAY_NAMES_VI = [
   'Thứ Bảy',
 ];
 
+/** Tách chuỗi ngày `YYYY-MM-DD` thành năm, chỉ số tháng (0..11) và ngày. */
 function parseYmd(ymd: string): { year: number; month: number; day: number } | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (!match) return null;
@@ -30,6 +32,7 @@ function parseYmd(ymd: string): { year: number; month: number; day: number } | n
   };
 }
 
+/** Định dạng bộ `(year, monthIndex, day)` thành chuỗi `YYYY-MM-DD`. */
 function toYmd(year: number, monthIndex: number, day: number): string {
   const y = String(year);
   const m = String(monthIndex + 1).padStart(2, '0');
@@ -37,6 +40,7 @@ function toYmd(year: number, monthIndex: number, day: number): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Dịch chuyển chuỗi ngày `YYYY-MM-DD` thêm/bớt `deltaDays` ngày. */
 function shiftDays(ymd: string, deltaDays: number): string {
   const parsed = parseYmd(ymd);
   if (!parsed) return ymd;
@@ -44,6 +48,7 @@ function shiftDays(ymd: string, deltaDays: number): string {
   return toYmd(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
 }
 
+/** Định dạng hiển thị tiếng Việt dạng `"Thứ ..., DD/MM/YYYY"`. */
 function formatDisplayDate(ymd: string): string {
   const parsed = parseYmd(ymd);
   if (!parsed) return '';
@@ -54,6 +59,9 @@ function formatDisplayDate(ymd: string): string {
   return `${dayName}, ${dd}/${mm}/${parsed.year}`;
 }
 
+/**
+ * Bộ chọn ngày tùy biến hỗ trợ tiếng Việt, nút chuyển ngày nhanh (‹ / ›) và popover lịch tháng.
+ */
 export function DatePicker({
   value,
   onChange,
@@ -188,23 +196,7 @@ export function DatePicker({
           className={`datepicker-trigger ${open ? 'is-open' : ''}`}
           onClick={() => setOpen((prev) => !prev)}
         >
-          <svg
-            className="datepicker-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-          </svg>
+          <CalendarIcon size={16} className="datepicker-icon" />
           <span className="datepicker-trigger-text">
             {value ? formatDisplayDate(value) : placeholder}
           </span>

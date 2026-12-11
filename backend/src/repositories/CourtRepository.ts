@@ -29,13 +29,39 @@ interface BookedHoursRow {
   booked_hours: number[];
 }
 
+/**
+ * Repository thao tác dữ liệu PostgreSQL cho bảng `court_clusters` (Điểm sân),
+ * bảng `courts` (Sân cầu lông) và thống kê khung giờ đã đặt từ `booking_slots`.
+ */
 export class CourtRepository extends BaseRepository {
   private static readonly PG_UNIQUE_VIOLATION = '23505';
 
+  private static readonly COURT_JOIN_SELECT = `
+    SELECT
+      c.id,
+      c.cluster_id,
+      cc.name AS cluster_name,
+      cc.address AS cluster_address,
+      cc.description AS cluster_description,
+      c.name,
+      c.location_detail,
+      c.price_per_hour,
+      c.slot_prices,
+      c.status
+    FROM courts c
+    JOIN court_clusters cc ON cc.id = c.cluster_id
+  `;
+
+  /**
+   * Khởi tạo CourtRepository với PostgreSQL Connection Pool.
+   */
   public constructor(pool: pg.Pool) {
     super(pool);
   }
 
+  /**
+   * Lấy toàn bộ danh sách Điểm sân sắp xếp tăng dần theo ID.
+   */
   public async findAllClusters(): Promise<CourtCluster[]> {
     const result = await this.pool.query<ClusterRow>(
       `SELECT id, name, address, description
@@ -45,6 +71,9 @@ export class CourtRepository extends BaseRepository {
     return result.rows.map((row) => this.mapRowToCluster(row));
   }
 
+  /**
+   * Tìm Điểm sân theo mã ID; trả về `null` nếu không tồn tại.
+   */
   public async findClusterById(id: number): Promise<CourtCluster | null> {
     const result = await this.pool.query<ClusterRow>(
       `SELECT id, name, address, description
@@ -56,6 +85,9 @@ export class CourtRepository extends BaseRepository {
     return row ? this.mapRowToCluster(row) : null;
   }
 
+  /**
+   * Thêm mới một Điểm sân vào CSDL (bắt lỗi trùng tên `23505` thành `ConflictError`).
+   */
   public async createCluster(draft: CourtCluster): Promise<CourtCluster> {
     try {
       const result = await this.pool.query<ClusterRow>(
@@ -78,6 +110,9 @@ export class CourtRepository extends BaseRepository {
     }
   }
 
+  /**
+   * Cập nhật thông tin Điểm sân theo ID.
+   */
   public async updateCluster(draft: CourtCluster): Promise<CourtCluster> {
     try {
       const result = await this.pool.query<ClusterRow>(
@@ -104,6 +139,9 @@ export class CourtRepository extends BaseRepository {
     }
   }
 
+  /**
+   * Xóa Điểm sân nếu không còn Sân nào trực thuộc (`ON DELETE RESTRICT`).
+   */
   public async deleteCluster(id: number): Promise<void> {
     const courtsCountRes = await this.pool.query<{ count: string }>(
       'SELECT COUNT(*)::text AS count FROM courts WHERE cluster_id = $1',
@@ -124,41 +162,23 @@ export class CourtRepository extends BaseRepository {
     }
   }
 
+  /**
+   * Lấy toàn bộ danh sách Sân cầu lông kèm thông tin Điểm sân chủ quản.
+   */
   public async findAll(): Promise<Court[]> {
     const result = await this.pool.query<CourtJoinedRow>(
-      `SELECT
-         c.id,
-         c.cluster_id,
-         cc.name AS cluster_name,
-         cc.address AS cluster_address,
-         cc.description AS cluster_description,
-         c.name,
-         c.location_detail,
-         c.price_per_hour,
-         c.slot_prices,
-         c.status
-       FROM courts c
-       JOIN court_clusters cc ON cc.id = c.cluster_id
+      `${CourtRepository.COURT_JOIN_SELECT}
        ORDER BY cc.id ASC, c.id ASC`,
     );
     return result.rows.map((row) => this.mapRowToEntity(row));
   }
 
+  /**
+   * Tìm một Sân theo mã ID; trả về `null` nếu không tồn tại.
+   */
   public async findById(id: number): Promise<Court | null> {
     const result = await this.pool.query<CourtJoinedRow>(
-      `SELECT
-         c.id,
-         c.cluster_id,
-         cc.name AS cluster_name,
-         cc.address AS cluster_address,
-         cc.description AS cluster_description,
-         c.name,
-         c.location_detail,
-         c.price_per_hour,
-         c.slot_prices,
-         c.status
-       FROM courts c
-       JOIN court_clusters cc ON cc.id = c.cluster_id
+      `${CourtRepository.COURT_JOIN_SELECT}
        WHERE c.id = $1`,
       [id],
     );
@@ -166,6 +186,9 @@ export class CourtRepository extends BaseRepository {
     return row ? this.mapRowToEntity(row) : null;
   }
 
+  /**
+   * Thống kê các khung giờ đang có hiệu lực (`is_active = true`) theo từng sân trong ngày `date`.
+   */
   public async findBookedHoursByDate(
     date: string,
   ): Promise<Map<number, number[]>> {
@@ -187,6 +210,9 @@ export class CourtRepository extends BaseRepository {
     return map;
   }
 
+  /**
+   * Tạo Sân mới thuộc về một Điểm sân hợp lệ trong Transaction.
+   */
   public async create(draft: Court): Promise<Court> {
     return this.withTransaction(async (client) => {
       const clusterRes = await client.query<ClusterRow>(
@@ -229,6 +255,10 @@ export class CourtRepository extends BaseRepository {
     });
   }
 
+  /**
+   * Cập nhật thông tin Sân trong Transaction với khóa dòng `FOR UPDATE`.
+   * Ngăn chuyển sang trạng thái `MAINTENANCE` nếu còn đơn `PENDING`/`CONFIRMED` chưa kết thúc.
+   */
   public async update(draft: Court): Promise<Court> {
     return this.withTransaction(async (client) => {
       const existing = await client.query<{ id: number }>(
@@ -306,6 +336,9 @@ export class CourtRepository extends BaseRepository {
     });
   }
 
+  /**
+   * Ánh xạ bản ghi `court_clusters` sang thực thể `CourtCluster`.
+   */
   private mapRowToCluster(row: ClusterRow): CourtCluster {
     return new CourtCluster({
       id: row.id,
@@ -315,6 +348,9 @@ export class CourtRepository extends BaseRepository {
     });
   }
 
+  /**
+   * Ánh xạ bản ghi JOIN `courts` + `court_clusters` sang thực thể `Court`.
+   */
   private mapRowToEntity(row: CourtJoinedRow): Court {
     return new Court({
       id: row.id,

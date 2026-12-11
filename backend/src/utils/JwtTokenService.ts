@@ -3,20 +3,30 @@ import { UserRole } from '../domain/entities/User.js';
 import { UnauthorizedError } from '../domain/errors/DomainError.js';
 import { INT4_MAX } from './validation.js';
 
+/** Thông tin định danh lưu bên trong payload của JWT token. */
 export interface TokenClaims {
   userId: number;
   role: UserRole;
 }
 
+/**
+ * Dịch vụ ký và xác thực JSON Web Token (thuật toán HS256) sử dụng `hono/jwt`.
+ */
 export class JwtTokenService {
   private readonly secret: string;
   private readonly expiresInSeconds: number;
 
+  /**
+   * Khởi tạo dịch vụ JWT với khóa bí mật và thời hạn token (mặc định 7 ngày).
+   */
   public constructor(secret: string, expiresInSeconds = 7 * 24 * 60 * 60) {
     this.secret = secret;
     this.expiresInSeconds = expiresInSeconds;
   }
 
+  /**
+   * Ký phát hành JWT chứa `userId` và `role` cùng mốc thời gian `iat`/`exp`.
+   */
   public async signToken(claims: TokenClaims): Promise<string> {
     const nowSec = Math.floor(Date.now() / 1000);
     return sign(
@@ -32,6 +42,9 @@ export class JwtTokenService {
     );
   }
 
+  /**
+   * Giải mã và kiểm tra tính hợp lệ của JWT; ném `UnauthorizedError` nếu token sai hoặc hết hạn.
+   */
   public async verifyToken(token: string): Promise<TokenClaims> {
     let payload: Record<string, unknown>;
     try {

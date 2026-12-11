@@ -1,9 +1,12 @@
 import { assertSafeString, parsePositiveInt } from '../../utils/validation.js';
 import { ValidationError } from '../errors/DomainError.js';
 
+/** Trạng thái vận hành của Sân cầu lông: Hoạt động hoặc Bảo trì. */
 export type CourtStatus = 'ACTIVE' | 'MAINTENANCE';
+/** Bản đồ ánh xạ giờ (6..21) sang đơn giá VNĐ (giá = 0 nghĩa là khóa khung giờ). */
 export type SlotPricesMap = Record<number, number>;
 
+/** Thuộc tính đầy đủ của một Sân cầu lông. */
 export interface CourtProps {
   id: number;
   clusterId: number;
@@ -17,6 +20,7 @@ export interface CourtProps {
   status: CourtStatus;
 }
 
+/** Dữ liệu đầu vào khi khởi tạo thực thể Court (cho phép tùy chọn một số trường suy diễn). */
 export interface CourtCreateProps {
   id: number;
   clusterId: number;
@@ -30,6 +34,11 @@ export interface CourtCreateProps {
   status: CourtStatus;
 }
 
+/**
+ * Thực thể Sân cầu lông (`Court`):
+ * - Đóng gói cấu hình 16 khung giờ (06h–21h), giá gốc tham chiếu và trạng thái sân.
+ * - Đảm bảo tính tiền chính xác theo từng khung giờ (`calculateTotalForHours`) và kiểm tra khả dụng (`assertBookable`).
+ */
 export class Court {
   public static readonly OPEN_HOUR = 6;
   public static readonly LAST_SLOT_HOUR = 21;
@@ -41,6 +50,9 @@ export class Court {
 
   private readonly props: CourtProps;
 
+  /**
+   * Khởi tạo và chuẩn hóa bảng giá 16 khung giờ, tên sân, vị trí và trạng thái hoạt động.
+   */
   public constructor(props: CourtCreateProps) {
     const validClusterId = parsePositiveInt(props.clusterId, 'Mã điểm sân');
 
@@ -155,16 +167,21 @@ export class Court {
     return this.props.status;
   }
 
+  /** Kiểm tra sân có đang ở trạng thái hoạt động (`ACTIVE`) để nhận đặt lịch hay không. */
   public isBookable(): boolean {
     return this.props.status === 'ACTIVE';
   }
 
+  /** Khẳng định sân có thể đặt; ném `ValidationError` nếu sân đang bảo trì. */
   public assertBookable(): void {
     if (!this.isBookable()) {
       throw new ValidationError(`Sân "${this.props.name}" hiện đang bảo trì.`);
     }
   }
 
+  /**
+   * Lấy đơn giá của khung giờ `hour`; ném lỗi nếu khung giờ bị khóa (`price <= 0`).
+   */
   public getPriceForHour(hour: number): number {
     const price = this.props.slotPrices[hour];
     if (typeof price !== 'number' || price <= 0) {
@@ -175,6 +192,9 @@ export class Court {
     return price;
   }
 
+  /**
+   * Tính tổng tiền dựa trên danh sách từng khung giờ cụ thể đã chọn.
+   */
   public calculateTotalForHours(slotHours: readonly number[]): number {
     if (!Array.isArray(slotHours) || slotHours.length === 0) {
       throw new ValidationError('Số lượng khung giờ đặt phải lớn hơn 0.');
@@ -186,6 +206,9 @@ export class Court {
     return total;
   }
 
+  /**
+   * @deprecated Sử dụng `calculateTotalForHours` để tính theo bảng giá từng khung giờ.
+   */
   public calculateTotal(slotCount: number): number {
     if (!Number.isInteger(slotCount) || slotCount <= 0) {
       throw new ValidationError('Số lượng khung giờ đặt phải lớn hơn 0.');
@@ -193,6 +216,7 @@ export class Court {
     return this.props.pricePerHour * slotCount;
   }
 
+  /** Xuất đối tượng DTO (kèm bản sao `slotPrices` để bảo vệ tính đóng gói). */
   public toJSON(): CourtProps {
     return {
       ...this.props,

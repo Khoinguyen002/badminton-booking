@@ -7,15 +7,26 @@ import {
 } from '../repositories/BookingRepository.js';
 import { assertValidCalendarDate } from '../utils/validation.js';
 
+/** Hành động chuyển đổi trạng thái đơn đặt sân hợp lệ. */
 export type BookingAction = 'CONFIRM' | 'COMPLETE' | 'CANCEL';
 
+/**
+ * Service điều phối nghiệp vụ đặt sân và cập nhật vòng đời đơn (`PENDING` -> `CONFIRMED` -> `COMPLETED` / `CANCELLED`).
+ * Toàn bộ phân quyền theo vai trò được ủy thác cho đa hình của `User` (`actor.assertCan...`).
+ */
 export class BookingService {
   private readonly bookingRepository: BookingRepository;
 
+  /**
+   * Khởi tạo BookingService với BookingRepository.
+   */
   public constructor(bookingRepository: BookingRepository) {
     this.bookingRepository = bookingRepository;
   }
 
+  /**
+   * Tạo đơn đặt lịch cho một sân với một hoặc nhiều khung giờ trong ngày.
+   */
   public async createBooking(
     actor: User,
     input: {
@@ -46,6 +57,9 @@ export class BookingService {
     });
   }
 
+  /**
+   * Đặt hàng loạt nhiều sân trong cùng một ngày dưới một Database Transaction nguyên tử (all-or-nothing).
+   */
   public async createBatchBookings(
     actor: User,
     input: {
@@ -96,6 +110,9 @@ export class BookingService {
     return this.bookingRepository.createBatchWithSlots(records);
   }
 
+  /**
+   * Liệt kê danh sách đơn theo quyền của `actor` (Admin xem tất cả, Customer chỉ xem đơn của mình).
+   */
   public async listBookings(
     actor: User,
     rawDate?: string,
@@ -112,6 +129,9 @@ export class BookingService {
     return this.bookingRepository.findByUserId(actor.id, validDate);
   }
 
+  /**
+   * Thực hiện chuyển đổi trạng thái đơn (`CONFIRM`, `COMPLETE`, `CANCEL`) trong Transaction khóa dòng.
+   */
   public async changeStatus(
     actor: User,
     bookingId: number,

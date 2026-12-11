@@ -2,6 +2,7 @@ import { Hono, MiddlewareHandler } from 'hono';
 import { CourtController } from '../controllers/CourtController.js';
 import { AppEnv } from '../types/hono.js';
 
+/** Khai báo nhóm route quản lý Điểm sân, Sân và tra cứu lịch `/api/courts/*`. */
 export function createCourtRoutes(
   courtController: CourtController,
   authMiddleware: MiddlewareHandler<AppEnv>,

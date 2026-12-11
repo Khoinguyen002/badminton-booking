@@ -1,11 +1,18 @@
+/** Vai trò tài khoản trong hệ thống. */
 export type UserRole = 'CUSTOMER' | 'ADMIN';
+/** Trạng thái sân cầu lông. */
 export type CourtStatus = 'ACTIVE' | 'MAINTENANCE';
+/** Trạng thái vòng đời đơn đặt sân. */
 export type BookingStatus = 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
+/** Thao tác cập nhật trạng thái đơn đặt sân. */
 export type BookingAction = 'CONFIRM' | 'COMPLETE' | 'CANCEL';
+/** Bản đồ ánh xạ giờ bắt đầu (6..21) sang đơn giá (VNĐ). */
 export type SlotPricesMap = Record<number, number>;
 
+/** Danh sách 16 khung giờ hoạt động trong ngày: từ 06:00 (6) đến 21:00–22:00 (21). */
 export const SLOT_HOURS = Array.from({ length: 16 }, (_, idx) => idx + 6); // 6..21
 
+/** DTO thông tin tài khoản người dùng. */
 export interface UserDto {
   id: number;
   fullName: string;
@@ -13,6 +20,7 @@ export interface UserDto {
   role: UserRole;
 }
 
+/** DTO thông tin Điểm sân (cơ sở). */
 export interface CourtClusterDto {
   id: number;
   name: string;
@@ -20,6 +28,7 @@ export interface CourtClusterDto {
   description: string;
 }
 
+/** DTO thông tin Sân cầu lông kèm thông tin Điểm sân và bảng giá 16 khung giờ. */
 export interface CourtDto {
   id: number;
   clusterId: number;
@@ -33,10 +42,12 @@ export interface CourtDto {
   status: CourtStatus;
 }
 
+/** DTO tình trạng lịch sân theo ngày (bổ sung danh sách giờ đã đặt). */
 export interface CourtAvailabilityDto extends CourtDto {
   bookedHours: number[];
 }
 
+/** DTO đơn đặt sân cơ bản. */
 export interface BookingDto {
   id: number;
   userId: number;
@@ -47,6 +58,7 @@ export interface BookingDto {
   status: BookingStatus;
 }
 
+/** DTO đơn đặt sân chi tiết hiển thị ở bảng Khách hàng / Quản lý sân. */
 export interface BookingListItemDto extends BookingDto {
   clusterId: number;
   clusterName: string;
@@ -58,8 +70,10 @@ export interface BookingListItemDto extends BookingDto {
   createdAt: string;
 }
 
+/** Xu hướng giá của một khung giờ so với giá gốc tham chiếu. */
 export type PriceTrend = 'down' | 'up' | 'same' | 'disabled';
 
+/** Lấy đơn giá của khung giờ `hour` trên sân; trả về `0` nếu khung giờ bị khóa. */
 export function getCourtSlotPrice(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
   hour: number,
@@ -71,6 +85,7 @@ export function getCourtSlotPrice(
   return typeof raw === 'number' && raw > 0 ? raw : court.pricePerHour;
 }
 
+/** Kiểm tra khung giờ `hour` có đang mở để đặt hay không (giá > 0). */
 export function isSlotAvailable(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
   hour: number,
@@ -78,6 +93,7 @@ export function isSlotAvailable(
   return getCourtSlotPrice(court, hour) > 0;
 }
 
+/** Tìm đơn giá nhỏ nhất trong các khung giờ khả dụng của sân. */
 export function getCourtMinPrice(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
 ): number {
@@ -85,6 +101,7 @@ export function getCourtMinPrice(
   return valid.length > 0 ? Math.min(...valid) : court.pricePerHour;
 }
 
+/** Lấy giá gốc tham chiếu để so sánh tăng/giảm giá giữa các khung giờ. */
 export function getCourtReferencePrice(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
 ): number {
@@ -94,6 +111,7 @@ export function getCourtReferencePrice(
     : minPrice;
 }
 
+/** Xác định xu hướng giá (`down` / `up` / `same` / `disabled`) so với giá tham chiếu. */
 export function getSlotPriceTrend(
   slotPrice: number,
   referencePrice: number,
@@ -103,6 +121,7 @@ export function getSlotPriceTrend(
   return slotPrice < referencePrice ? 'down' : 'up';
 }
 
+/** Tính đơn giá trung bình của các khung giờ đang mở trên sân. */
 export function getCourtAveragePrice(
   court: Pick<CourtDto, 'pricePerHour' | 'slotPrices'>,
 ): number {
@@ -118,11 +137,13 @@ export function getCourtAveragePrice(
   return count > 0 ? Math.round(sum / count) : 0;
 }
 
+/** Tính phần trăm chênh lệch của một khung giờ so với giá trung bình. */
 export function getSlotPriceDeltaPct(slotPrice: number, avgPrice: number): number {
   if (avgPrice <= 0 || slotPrice <= 0) return 0;
   return Math.round(((slotPrice - avgPrice) / avgPrice) * 100);
 }
 
+/** Định dạng gọn giá tiền sang dạng `80k`, `85,5k` hoặc `Khóa` khi `amount <= 0`. */
 export function formatCompactVnd(amount: number): string {
   if (amount <= 0) return 'Khóa';
   const inThousands = amount / 1000;
@@ -132,6 +153,7 @@ export function formatCompactVnd(amount: number): string {
   return `${inThousands.toFixed(1).replace('.', ',')}k`;
 }
 
+/** Tạo bảng giá 16 khung giờ theo 3 mức (Sáng 06-10h, Ngày 10-17h, Tối 17-22h). */
 export function buildTierSlotPrices(
   morningPrice: number,
   dayPrice: number,
@@ -150,6 +172,7 @@ export function buildTierSlotPrices(
   return map;
 }
 
+/** Trích xuất bộ 3 mức giá Sáng / Ngày / Tối đại diện từ `slotPrices`. */
 export function extractTierPrices(
   slotPrices: SlotPricesMap | undefined,
   fallbackPrice: number,
@@ -168,8 +191,10 @@ export function extractTierPrices(
 }
 
 const TOKEN_STORAGE_KEY = 'badminton_auth_token';
+/** Tên sự kiện DOM phát ra khi token hết hạn / bị từ chối (HTTP 401). */
 export const UNAUTHORIZED_EVENT = 'badminton:unauthorized';
 
+/** Lớp lỗi chuẩn hóa phản hồi HTTP lỗi từ Backend API. */
 export class ApiError extends Error {
   public readonly status: number;
 
@@ -179,24 +204,29 @@ export class ApiError extends Error {
   }
 }
 
+/** Đọc JWT token đã lưu trong `localStorage`. */
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
+/** Lưu JWT token vào `localStorage`. */
 export function setStoredToken(token: string): void {
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
 }
 
+/** Xóa JWT token khỏi `localStorage` khi đăng xuất hoặc hết phiên. */
 export function clearStoredToken(): void {
   localStorage.removeItem(TOKEN_STORAGE_KEY);
 }
 
+/** Trả về ngày hiện tại theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh`) định dạng `YYYY-MM-DD`. */
 export function getTodayInVietnam(): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
   }).format(new Date());
 }
 
+/** Định dạng mảng khung giờ (ví dụ `[18, 19]`) thành `"18:00-19:00, 19:00-20:00"`. */
 export function formatSlotHours(hours: number[]): string {
   return [...hours]
     .sort((a, b) => a - b)
@@ -204,6 +234,12 @@ export function formatSlotHours(hours: number[]): string {
     .join(', ');
 }
 
+/**
+ * Hàm gọi HTTP API dùng chung tới Backend:
+ * - Tự động đính kèm `Content-Type: application/json` và header `Authorization: Bearer <token>`.
+ * - Tự động xóa token và phát `UNAUTHORIZED_EVENT` nếu máy chủ trả về HTTP 401.
+ * - Giải nén trường `data` từ JSON chuẩn của Backend hoặc ném `ApiError`.
+ */
 async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -248,10 +284,12 @@ async function apiRequest<T>(
   return body.data as T;
 }
 
+/** API `GET /api/health` — Kiểm tra trạng thái hoạt động của máy chủ Backend. */
 export function fetchHealth(): Promise<{ status: string; timestamp: string }> {
   return apiRequest('/api/health');
 }
 
+/** API `POST /api/auth/register` — Đăng ký tài khoản Khách hàng mới và nhận JWT. */
 export function registerCustomer(input: {
   fullName: string;
   email: string;
@@ -263,6 +301,7 @@ export function registerCustomer(input: {
   });
 }
 
+/** API `POST /api/auth/login` — Đăng nhập tài khoản bằng email và mật khẩu. */
 export function loginUser(input: {
   email: string;
   password: string;
@@ -273,14 +312,17 @@ export function loginUser(input: {
   });
 }
 
+/** API `GET /api/auth/me` — Lấy thông tin tài khoản hiện tại theo JWT đang lưu. */
 export function fetchCurrentUser(): Promise<{ user: UserDto }> {
   return apiRequest('/api/auth/me');
 }
 
+/** API `GET /api/courts/clusters` — Lấy danh sách toàn bộ Điểm sân. */
 export function fetchClusters(): Promise<CourtClusterDto[]> {
   return apiRequest('/api/courts/clusters');
 }
 
+/** API `POST /api/courts/clusters` — Tạo mới một Điểm sân (yêu cầu quyền ADMIN). */
 export function createCluster(input: {
   name: string;
   address: string;
@@ -292,6 +334,7 @@ export function createCluster(input: {
   });
 }
 
+/** API `PUT /api/courts/clusters/:id` — Cập nhật thông tin Điểm sân (yêu cầu quyền ADMIN). */
 export function updateCluster(
   id: number,
   input: {
@@ -306,20 +349,24 @@ export function updateCluster(
   });
 }
 
+/** API `DELETE /api/courts/clusters/:id` — Xóa Điểm sân chưa có sân trực thuộc (ADMIN). */
 export function deleteCluster(id: number): Promise<{ message: string }> {
   return apiRequest(`/api/courts/clusters/${id}`, {
     method: 'DELETE',
   });
 }
 
+/** API `GET /api/courts` — Lấy danh sách toàn bộ Sân cầu lông. */
 export function fetchCourts(): Promise<CourtDto[]> {
   return apiRequest('/api/courts');
 }
 
+/** API `GET /api/courts/availability?date=YYYY-MM-DD` — Tra cứu lịch sân trống/đã đặt theo ngày. */
 export function fetchAvailability(date: string): Promise<CourtAvailabilityDto[]> {
   return apiRequest(`/api/courts/availability?date=${encodeURIComponent(date)}`);
 }
 
+/** API `POST /api/courts` — Tạo Sân mới thuộc một Điểm sân (yêu cầu quyền ADMIN). */
 export function createCourt(input: {
   clusterId: number;
   name: string;
@@ -334,6 +381,7 @@ export function createCourt(input: {
   });
 }
 
+/** API `PUT /api/courts/:id` — Cập nhật thông tin, bảng giá hoặc trạng thái Sân (ADMIN). */
 export function updateCourt(
   id: number,
   input: {
@@ -351,6 +399,7 @@ export function updateCourt(
   });
 }
 
+/** API `POST /api/bookings` — Đặt lịch một sân với danh sách khung giờ trong ngày. */
 export function createBooking(input: {
   courtId: number;
   bookingDate: string;
@@ -362,6 +411,7 @@ export function createBooking(input: {
   });
 }
 
+/** API `POST /api/bookings/batch` — Đặt đồng thời nhiều sân & khung giờ trong cùng 1 transaction. */
 export function createBatchBookings(input: {
   bookingDate: string;
   selections: { courtId: number; slotHours: number[] }[];
@@ -372,11 +422,13 @@ export function createBatchBookings(input: {
   });
 }
 
+/** API `GET /api/bookings` — Lấy danh sách đơn đặt sân (lọc theo ngày nếu có). */
 export function fetchBookings(date?: string): Promise<BookingListItemDto[]> {
   const query = date ? `?date=${encodeURIComponent(date)}` : '';
   return apiRequest(`/api/bookings${query}`);
 }
 
+/** API `PATCH /api/bookings/:id/status` — Cập nhật trạng thái đơn (`CONFIRM` / `COMPLETE` / `CANCEL`). */
 export function updateBookingStatus(
   bookingId: number,
   action: BookingAction,

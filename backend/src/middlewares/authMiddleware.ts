@@ -4,6 +4,11 @@ import { UserRepository } from '../repositories/UserRepository.js';
 import { AppEnv } from '../types/hono.js';
 import { JwtTokenService } from '../utils/JwtTokenService.js';
 
+/**
+ * Tạo Middleware xác thực JWT cho các route được bảo vệ.
+ * Trích xuất Bearer token từ header `Authorization`, giải mã claims,
+ * nạp thực thể `User` đa hình (`Customer`/`Admin`) từ CSDL và gắn vào Hono Context (`c.set('user', user)`).
+ */
 export function createAuthMiddleware(
   jwtTokenService: JwtTokenService,
   userRepository: UserRepository,
