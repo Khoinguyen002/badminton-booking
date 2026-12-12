@@ -500,17 +500,23 @@ button:disabled {
 }
 
 .data-table th {
-  padding: 10px 9px;
+  padding: 10px 8px;
 }
 
 .data-table td {
-  padding: 10px 9px;
+  padding: 10px 8px;
   white-space: normal;
   vertical-align: middle;
 }
 
+.data-table td:first-child,
+.data-table td:nth-child(4),
+.data-table td:nth-child(6) {
+  white-space: nowrap;
+}
+
 .data-table .court-meta {
-  max-width: 245px;
+  max-width: 225px;
   line-height: 1.35;
 }
 
@@ -520,10 +526,19 @@ button:disabled {
   white-space: nowrap;
 }
 
+.data-table td.action-group {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.data-table td.action-group > button + button {
+  margin-left: 6px;
+}
+
 .data-table .action-group .btn-primary,
 .data-table .action-group .btn-danger {
-  padding: 6px 11px;
-  font-size: 12.5px;
+  padding: 6px 10px;
+  font-size: 12px;
 }
 
 .schedule-table tbody tr:last-child td,
