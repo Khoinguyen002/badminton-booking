@@ -10,7 +10,7 @@ export interface CourtClusterProps {
 }
 
 /**
- * Thực thể Điểm sân (`CourtCluster`): đại diện cho một cơ sở sân cầu lông gồm nhiều sân con trực thuộc.
+ * Thực thể Điểm sân (`CourtCluster`): đại diện cho một cơ sở sân cầu lông gồm nhiều sân cầu lông trực thuộc.
  * Đóng gói (Encapsulation) kiểm tra độ dài và tính hợp lệ của tên, địa chỉ và mô tả tiện ích.
  */
 export class CourtCluster {
@@ -36,7 +36,9 @@ export class CourtCluster {
     }
 
     const rawDesc =
-      typeof props.description === 'string' ? props.description.trim() : '';
+      props.description !== undefined
+        ? assertSafeString(props.description, 'Mô tả điểm sân').trim()
+        : '';
     if (rawDesc.length > 500) {
       throw new ValidationError('Mô tả điểm sân tối đa 500 ký tự.');
     }

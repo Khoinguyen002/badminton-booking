@@ -3,7 +3,7 @@ import { CourtCluster } from '../domain/entities/CourtCluster.js';
 import { User } from '../domain/entities/User.js';
 import { NotFoundError } from '../domain/errors/DomainError.js';
 import { CourtRepository } from '../repositories/CourtRepository.js';
-import { assertValidCalendarDate } from '../utils/validation.js';
+import { assertValidCalendarDate, parsePositiveInt } from '../utils/validation.js';
 
 /** DTO lịch sân theo ngày: gồm thông tin Sân và danh sách các giờ đã có người đặt. */
 export interface CourtAvailabilityDto extends CourtProps {
@@ -102,7 +102,7 @@ export class CourtService {
     actor.assertCanManageCourts();
     const draft = new Court({
       id: 0,
-      clusterId: Number(input.clusterId),
+      clusterId: parsePositiveInt(input.clusterId, 'Mã điểm sân'),
       name: input.name as string,
       locationDetail: input.locationDetail as string | undefined,
       pricePerHour:
@@ -129,7 +129,7 @@ export class CourtService {
     actor.assertCanManageCourts();
     const draft = new Court({
       id,
-      clusterId: Number(input.clusterId),
+      clusterId: parsePositiveInt(input.clusterId, 'Mã điểm sân'),
       name: input.name as string,
       locationDetail: input.locationDetail as string | undefined,
       pricePerHour:

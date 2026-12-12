@@ -9,6 +9,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm --filter backend test",
+    "test:integration": "pnpm --filter backend test:integration",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down"
   }

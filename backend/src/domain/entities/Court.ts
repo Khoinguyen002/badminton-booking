@@ -62,7 +62,9 @@ export class Court {
     }
 
     const rawLocation =
-      typeof props.locationDetail === 'string' ? props.locationDetail.trim() : '';
+      props.locationDetail !== undefined
+        ? assertSafeString(props.locationDetail, 'Vị trí sân cụ thể').trim()
+        : '';
     if (rawLocation.length > 150) {
       throw new ValidationError('Vị trí sân cụ thể tối đa 150 ký tự.');
     }

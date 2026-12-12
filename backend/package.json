@@ -8,7 +8,8 @@
     "build": "tsc && mkdir -p dist/db && cp src/db/schema.sql dist/db/schema.sql",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:integration": "node tests/integration.concurrency.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^1.13.8",

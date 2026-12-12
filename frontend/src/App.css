@@ -499,6 +499,33 @@ button:disabled {
   white-space: nowrap;
 }
 
+.data-table th {
+  padding: 10px 9px;
+}
+
+.data-table td {
+  padding: 10px 9px;
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.data-table .court-meta {
+  max-width: 245px;
+  line-height: 1.35;
+}
+
+.data-table .status-pill,
+.data-table .cluster-badge,
+.data-table .action-group {
+  white-space: nowrap;
+}
+
+.data-table .action-group .btn-primary,
+.data-table .action-group .btn-danger {
+  padding: 6px 11px;
+  font-size: 12.5px;
+}
+
 .schedule-table tbody tr:last-child td,
 .data-table tbody tr:last-child td {
   border-bottom: 0;
@@ -2344,6 +2371,25 @@ button:disabled {
 .slot-selected .slot-delta {
   color: #f7e6b5;
   background: rgba(255, 255, 255, 0.15);
+}
+
+.booking-bar .slot-delta {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-top: 2px;
+}
+
+.booking-bar .slot-delta-down {
+  color: var(--court-100);
+  background: rgba(16, 185, 129, 0.28);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+}
+
+.booking-bar .slot-delta-up {
+  color: #fef3c7;
+  background: rgba(212, 180, 106, 0.28);
+  border: 1px solid rgba(212, 180, 106, 0.55);
 }
 
 .booking-bar-details {

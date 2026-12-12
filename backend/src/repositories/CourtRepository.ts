@@ -141,24 +141,36 @@ export class CourtRepository extends BaseRepository {
 
   /**
    * Xóa Điểm sân nếu không còn Sân nào trực thuộc (`ON DELETE RESTRICT`).
+   * Bọc trong transaction và bắt mã lỗi FK `23503` đề phòng chèn sân đồng thời.
    */
   public async deleteCluster(id: number): Promise<void> {
-    const courtsCountRes = await this.pool.query<{ count: string }>(
-      'SELECT COUNT(*)::text AS count FROM courts WHERE cluster_id = $1',
-      [id],
-    );
-    const count = Number(courtsCountRes.rows[0]?.count ?? 0);
-    if (count > 0) {
-      throw new ConflictError(
-        `Không thể xóa điểm sân này vì vẫn còn ${count} sân trực thuộc. Vui lòng chuyển hoặc xóa các sân trước.`,
-      );
-    }
-    const result = await this.pool.query(
-      'DELETE FROM court_clusters WHERE id = $1',
-      [id],
-    );
-    if (result.rowCount === 0) {
-      throw new NotFoundError(`Không tìm thấy điểm sân #${id}.`);
+    try {
+      await this.withTransaction(async (client) => {
+        const courtsCountRes = await client.query<{ count: string }>(
+          'SELECT COUNT(*)::text AS count FROM courts WHERE cluster_id = $1',
+          [id],
+        );
+        const count = Number(courtsCountRes.rows[0]?.count ?? 0);
+        if (count > 0) {
+          throw new ConflictError(
+            `Không thể xóa điểm sân này vì vẫn còn ${count} sân trực thuộc. Vui lòng chuyển hoặc xóa các sân trước.`,
+          );
+        }
+        const result = await client.query(
+          'DELETE FROM court_clusters WHERE id = $1',
+          [id],
+        );
+        if (result.rowCount === 0) {
+          throw new NotFoundError(`Không tìm thấy điểm sân #${id}.`);
+        }
+      });
+    } catch (error) {
+      if (error instanceof pg.DatabaseError && error.code === '23503') {
+        throw new ConflictError(
+          'Không thể xóa điểm sân này vì vẫn còn sân trực thuộc.',
+        );
+      }
+      throw error;
     }
   }
 

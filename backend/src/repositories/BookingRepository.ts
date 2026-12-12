@@ -82,7 +82,7 @@ export class BookingRepository extends BaseRepository {
 
   /**
    * Tạo 1 hoặc nhiều đơn (tương ứng với nhiều sân) trong cùng 1 Transaction.
-   * - Sắp xếp tăng dần theo courtId rồi theo slotHours để cố định thứ tự khóa dòng/index, triệt tiêu deadlock 40P01.
+   * - Sắp xếp tăng dần theo courtId rồi theo slotHours để cố định thứ tự khóa dòng/index, giảm thiểu nguy cơ deadlock 40P01.
    * - Tối ưu chèn hàng loạt `booking_slots` bằng `UNNEST(...)` chỉ với 1 truy vấn SQL cho mỗi đơn.
    * - Bắt lỗi PostgreSQL `23505` (Partial Unique Index `uniq_active_court_slot`) để báo xung đột lịch 409.
    */

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Booking } from '../src/domain/entities/Booking.js';
 import { Court } from '../src/domain/entities/Court.js';
+import { CourtCluster } from '../src/domain/entities/CourtCluster.js';
 import { Admin, Customer, UserFactory } from '../src/domain/entities/User.js';
 import {
   ForbiddenError,
@@ -17,6 +18,11 @@ import {
 } from '../src/domain/states/BookingState.js';
 import { JwtTokenService } from '../src/utils/JwtTokenService.js';
 import { PasswordHasher } from '../src/utils/PasswordHasher.js';
+import {
+  assertSafeString,
+  INT4_MAX,
+  parsePositiveInt,
+} from '../src/utils/validation.js';
 
 describe('BookingState (State Pattern)', () => {
   it('cho phép các chuyển đổi trạng thái hợp lệ: PENDING -> CONFIRMED -> COMPLETED và hủy trước khi hoàn thành', () => {
@@ -54,6 +60,55 @@ describe('BookingState (State Pattern)', () => {
   });
 });
 
+describe('CourtCluster Entity (Điểm sân)', () => {
+  it('khởi tạo hợp lệ, chuẩn hóa khoảng trắng và xuất toJSON()', () => {
+    const cluster = new CourtCluster({
+      id: 1,
+      name: '  Điểm Sân Phú Thọ  ',
+      address: '  219 Lý Thường Kiệt, Quận 11  ',
+      description: '  Sân thi đấu trần cao 11m  ',
+    });
+    assert.deepEqual(cluster.toJSON(), {
+      id: 1,
+      name: 'Điểm Sân Phú Thọ',
+      address: '219 Lý Thường Kiệt, Quận 11',
+      description: 'Sân thi đấu trần cao 11m',
+    });
+  });
+
+  it('từ chối tên rỗng, mô tả vượt 500 ký tự hoặc chuỗi chứa null-byte', () => {
+    assert.throws(
+      () =>
+        new CourtCluster({
+          id: 1,
+          name: '   ',
+          address: '219 Lý Thường Kiệt',
+        }),
+      ValidationError,
+    );
+    assert.throws(
+      () =>
+        new CourtCluster({
+          id: 1,
+          name: 'Điểm Sân A',
+          address: '219 Lý Thường Kiệt',
+          description: 'a'.repeat(501),
+        }),
+      ValidationError,
+    );
+    assert.throws(
+      () =>
+        new CourtCluster({
+          id: 1,
+          name: 'Điểm Sân A',
+          address: '219 Lý Thường Kiệt',
+          description: 'Khu vực\0A',
+        }),
+      ValidationError,
+    );
+  });
+});
+
 describe('Court Entity (Đóng gói bảng giá 16 khung giờ & trạng thái sân)', () => {
   const sampleCourt = new Court({
     id: 1,
@@ -76,10 +131,22 @@ describe('Court Entity (Đóng gói bảng giá 16 khung giờ & trạng thái s
     assert.equal(sampleCourt.getPriceForHour(21), 110000);
   });
 
-  it('từ chối tính tiền khi chọn khung giờ bị khóa (giá = 0) hoặc danh sách giờ rỗng', () => {
+  it('từ chối tính tiền khi chọn khung giờ bị khóa (giá = 0), rỗng hoặc locationDetail chứa null-byte', () => {
     assert.throws(() => sampleCourt.getPriceForHour(12), ValidationError);
     assert.throws(() => sampleCourt.calculateTotalForHours([6, 12]), ValidationError);
     assert.throws(() => sampleCourt.calculateTotalForHours([]), ValidationError);
+    assert.throws(
+      () =>
+        new Court({
+          id: 2,
+          clusterId: 1,
+          name: 'Sân 2',
+          locationDetail: 'Khu\0A',
+          pricePerHour: 80000,
+          status: 'ACTIVE',
+        }),
+      ValidationError,
+    );
   });
 
   it('kiểm tra trạng thái sân ACTIVE / MAINTENANCE qua assertBookable()', () => {
@@ -96,7 +163,7 @@ describe('Court Entity (Đóng gói bảng giá 16 khung giờ & trạng thái s
   });
 });
 
-describe('Booking Entity (Kiểm tra ngày lịch, khung giờ biên & múi giờ UTC+7)', () => {
+describe('Booking Entity (Kiểm tra ngày lịch, khung giờ biên & ủy quyền BookingState)', () => {
   it('chấp nhận năm nhuận hợp lệ (2028-02-29) và từ chối ngày không tồn tại (2026-02-29)', () => {
     const leapBooking = new Booking({
       id: 1,
@@ -187,6 +254,37 @@ describe('Booking Entity (Kiểm tra ngày lịch, khung giờ biên & múi gi�
       ValidationError,
     );
   });
+
+  it('ủy quyền chuyển trạng thái confirm(), complete(), cancel() qua BookingState', () => {
+    const booking = new Booking({
+      id: 99,
+      userId: 10,
+      courtId: 1,
+      bookingDate: '2027-05-10',
+      slotHours: [18],
+      totalPrice: 110000,
+      status: 'PENDING',
+    });
+
+    assert.throws(() => booking.complete(), ValidationError);
+    booking.confirm();
+    assert.equal(booking.status, 'CONFIRMED');
+    booking.complete();
+    assert.equal(booking.status, 'COMPLETED');
+    assert.throws(() => booking.cancel(), ValidationError);
+
+    const bookingToCancel = new Booking({
+      id: 100,
+      userId: 10,
+      courtId: 1,
+      bookingDate: '2027-05-10',
+      slotHours: [19],
+      totalPrice: 110000,
+      status: 'PENDING',
+    });
+    bookingToCancel.cancel();
+    assert.equal(bookingToCancel.status, 'CANCELLED');
+  });
 });
 
 describe('User Polymorphism (Customer & Admin)', () => {
@@ -222,16 +320,20 @@ describe('User Polymorphism (Customer & Admin)', () => {
     status: 'CONFIRMED',
   });
 
-  it('phân tách đúng quyền tạo đơn & quản trị sân giữa Customer và Admin', () => {
+  it('phân tách đúng quyền tạo đơn, quản trị sân & hoàn thành đơn giữa Customer và Admin', () => {
     assert.ok(customer instanceof Customer);
     assert.ok(admin instanceof Admin);
+    assert.equal(customer.canManageAllBookings(), false);
+    assert.equal(admin.canManageAllBookings(), true);
 
     assert.doesNotThrow(() => customer.assertCanCreateBooking());
     assert.throws(() => customer.assertCanManageCourts(), ForbiddenError);
     assert.throws(() => customer.assertCanConfirmBooking(), ForbiddenError);
+    assert.throws(() => customer.assertCanCompleteBooking(), ForbiddenError);
 
     assert.doesNotThrow(() => admin.assertCanManageCourts());
     assert.doesNotThrow(() => admin.assertCanConfirmBooking());
+    assert.doesNotThrow(() => admin.assertCanCompleteBooking());
     assert.throws(() => admin.assertCanCreateBooking(), ForbiddenError);
   });
 
@@ -252,19 +354,43 @@ describe('User Polymorphism (Customer & Admin)', () => {
   });
 });
 
-describe('Security Utils (PasswordHasher & JwtTokenService)', () => {
-  it('băm và xác minh mật khẩu scrypt + JWT HS256 hoạt động đúng', async () => {
+describe('Security & Validation Utils', () => {
+  it('băm và xác minh mật khẩu scrypt + kiểm tra độ dài tối thiểu 6 ký tự', async () => {
     const hasher = new PasswordHasher();
     const hashed = await hasher.hash('secret123');
     assert.equal(await hasher.verify('secret123', hashed), true);
     assert.equal(await hasher.verify('wrongpass', hashed), false);
     await assert.rejects(() => hasher.hash('12345'), ValidationError);
+  });
 
+  it('ký JWT HS256, từ chối token bị giả mạo và token đã hết hạn', async () => {
     const jwt = new JwtTokenService('test-secret-key');
     const token = await jwt.signToken({ userId: 42, role: 'CUSTOMER' });
     const claims = await jwt.verifyToken(token);
     assert.deepEqual(claims, { userId: 42, role: 'CUSTOMER' });
 
     await assert.rejects(() => jwt.verifyToken(`${token}tampered`), UnauthorizedError);
+
+    const expiredJwt = new JwtTokenService('test-secret-key', -10);
+    const expiredToken = await expiredJwt.signToken({
+      userId: 42,
+      role: 'CUSTOMER',
+    });
+    await assert.rejects(() => jwt.verifyToken(expiredToken), UnauthorizedError);
+  });
+
+  it('parsePositiveInt & assertSafeString từ chối giá trị 0, số âm, vượt INT4_MAX, boolean và null-byte', () => {
+    assert.equal(parsePositiveInt('42', 'ID'), 42);
+    assert.equal(parsePositiveInt(INT4_MAX, 'ID'), INT4_MAX);
+
+    assert.throws(() => parsePositiveInt(0, 'ID'), ValidationError);
+    assert.throws(() => parsePositiveInt(-5, 'ID'), ValidationError);
+    assert.throws(() => parsePositiveInt(1.5, 'ID'), ValidationError);
+    assert.throws(() => parsePositiveInt(true, 'ID'), ValidationError);
+    assert.throws(() => parsePositiveInt(INT4_MAX + 1, 'ID'), ValidationError);
+
+    assert.equal(assertSafeString('Sân 1', 'Tên'), 'Sân 1');
+    assert.throws(() => assertSafeString('abc\0def', 'Tên'), ValidationError);
+    assert.throws(() => assertSafeString(123, 'Tên'), ValidationError);
   });
 });
